@@ -551,7 +551,7 @@ export default function ReportHistory() {
                         onClick={() => setShowPolicy(true)} 
                         className="text-[10px] text-blue-500 font-bold hover:underline mt-1.5"
                     >
-                        セキュリティポリシー
+                        システム運用ポリシー
                     </button>
                 </div>
                 <div className="text-[9px] text-gray-900 font-bold text-center max-w-[320px] leading-relaxed mt-2">
@@ -567,7 +567,7 @@ export default function ReportHistory() {
                         {/* Modal Header */}
                         <div className="flex justify-between items-center p-4 border-b border-gray-100">
                             <h2 className="text-base font-black text-gray-900">
-                                {policyData?.title || 'セキュリティポリシー'}
+                                {policyData?.title || 'システム運用ポリシー'}
                             </h2>
                             <button 
                                 onClick={() => setShowPolicy(false)}

@@ -648,9 +648,9 @@
             </div>
         </section>
 
-        <!-- セキュリティポリシー -->
+        <!-- システム運用ポリシー -->
         <section id="policy">
-            <h2><i data-lucide="shield-check"></i>Live大村市消防団  セキュリティポリシー</h2>
+            <h2><i data-lucide="shield-check"></i>Live大村市消防団システム運用ポリシー</h2>
             <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; font-weight: 700;">
                 本システムを利用するすべての団員・関係者は、本ポリシーを遵守しなければなりません。
             </p>
@@ -1008,7 +1008,7 @@
             }
         }
 
-        // セキュリティポリシーの動的読み込み
+        // システム運用ポリシーの動的読み込み
         fetch('/security_policy.json')
             .then(res => res.json())
             .then(data => {
@@ -1063,10 +1063,10 @@
                 container.innerHTML = html;
             })
             .catch(err => {
-                console.error('Failed to load security policy:', err);
+                console.error('Failed to load system operation policy:', err);
                 const container = document.getElementById('policy-content');
                 if (container) {
-                    container.innerHTML = '<div style="text-align: center; color: #ef4444; font-weight: bold; padding: 2rem 0;">セキュリティポリシーの読み込みに失敗しました。</div>';
+                    container.innerHTML = '<div style="text-align: center; color: #ef4444; font-weight: bold; padding: 2rem 0;">システム運用ポリシーの読み込みに失敗しました。</div>';
                 }
             });
 

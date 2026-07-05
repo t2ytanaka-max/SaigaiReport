@@ -63,7 +63,7 @@ export default function AuthGate({ children }) {
     };
 
     const handleDisagree = () => {
-        alert('セキュリティポリシーに同意いただけない場合は、本システムを利用できません。');
+        alert('システム運用ポリシーに同意いただけない場合は、本システムを利用できません。');
         localStorage.removeItem(AUTH_STORAGE_KEY);
         setIsAuthenticated(false);
         setPassword('');
@@ -86,7 +86,7 @@ export default function AuthGate({ children }) {
                         <img src="/pwa-192x192.png" alt="Live大村市消防団" className="h-full w-full object-cover" />
                     </div>
                     <h2 className="mt-4 text-center text-xl font-black text-gray-900 tracking-tight">
-                        {policyData?.title || 'セキュリティポリシー'}
+                        {policyData?.title || 'システム運用ポリシー'}
                     </h2>
                     <p className="mt-2 text-center text-xs text-red-500 font-bold bg-red-50 py-1.5 px-3 rounded-lg max-w-sm mx-auto border border-red-100">
                         ※本システムを利用するには同意が必要です。
