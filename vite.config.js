@@ -11,6 +11,7 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.js',
       registerType: 'autoUpdate',
+      injectRegister: 'script',
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}']
       },

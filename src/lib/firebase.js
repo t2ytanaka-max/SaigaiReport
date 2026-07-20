@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, enableIndexedDbPersistence } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 import { getAnalytics } from "firebase/analytics";
 import { getMessaging } from "firebase/messaging";
@@ -15,6 +15,17 @@ if (typeof window !== 'undefined') {
 }
 
 export const db_fs = getFirestore(app);
+
+if (typeof window !== 'undefined') {
+  enableIndexedDbPersistence(db_fs).catch((err) => {
+    if (err.code === 'failed-precondition') {
+      console.warn("Firestore persistence failed (multiple tabs open)");
+    } else if (err.code === 'unimplemented') {
+      console.warn("Firestore persistence unimplemented in this browser");
+    }
+  });
+}
+
 export const storage = getStorage(app);
 export const messaging = typeof window !== 'undefined' ? getMessaging(app) : null;
 
