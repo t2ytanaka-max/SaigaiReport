@@ -158,24 +158,22 @@ export default function ReportHistory() {
 
 
     const handleDelete = async (id) => {
-        if (!window.confirm('この報告を削除してもよろしいですか？\n（サーバーからも削除されます）')) return;
+        const target = reports.find(r => r.id === id);
+        if (target && target.source === 'server') {
+            alert('不正削除防止のため、送信済み報告の削除はできません。対応が完了した場合は編集ボタンから状況を「終了」に更新してください。');
+            return;
+        }
+        if (!window.confirm('この未送信データを削除してもよろしいですか？')) return;
         setStatus('loading');
         try {
-            const target = reports.find(r => r.id === id);
-            
-            // 1. Delete from Server if it exists there
-            if (target && target.source === 'server') {
-                await deleteDoc(doc(db_fs, "reports", String(id)));
-            }
-            
-            // 2. Delete from Local Outbox
+            // 1. Delete from Local Outbox
             await deleteFromOutbox(id);
             
-            // 3. Update UI immediately by removing from state
+            // 2. Update UI immediately by removing from state
             setReports(prev => prev.filter(r => r.id !== id));
             setStatus('success');
             
-            // 4. Also trigger a full refresh to be sure
+            // 3. Also trigger a full refresh to be sure
             refreshData(reports.filter(r => r.source === 'server' && r.id !== id));
         } catch (e) {
             console.error(e);
@@ -369,13 +367,15 @@ export default function ReportHistory() {
 
                                                 <div className="flex items-center justify-between mt-4">
                                                     <div className="flex gap-2">
-                                                        <button 
-                                                            onClick={() => handleDelete(item.id)} 
-                                                            className="w-10 h-10 bg-red-50 text-red-600 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all border border-red-100 shadow-sm"
-                                                            title="削除"
-                                                        >
-                                                            <Trash2 size={20} strokeWidth={2.5} />
-                                                        </button>
+                                                        {item.source === 'local' && (
+                                                            <button 
+                                                                onClick={() => handleDelete(item.id)} 
+                                                                className="w-10 h-10 bg-red-50 text-red-600 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all border border-red-100 shadow-sm"
+                                                                title="削除"
+                                                            >
+                                                                <Trash2 size={20} strokeWidth={2.5} />
+                                                            </button>
+                                                        )}
                                                         <Link 
                                                             to="/report" 
                                                             state={{ reportData: { ...item.data, id: item.id } }} 

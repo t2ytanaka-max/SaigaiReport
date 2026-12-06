@@ -1,0 +1,24 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // 災害報告に添付された写真データの保護ルール
+    match /photos/{reportId}/{fileName} {
+      // アプリでの写真閲覧のため読み取りを許可
+      allow read: if true;
+
+      // 新規作成は5MB未満の画像ファイルかつ安全なファイル名形式のみ許可
+      allow create: if request.resource != null
+                    && request.resource.size < 5 * 1024 * 1024
+                    && request.resource.contentType.matches('image/(jpeg|png|webp)')
+                    && fileName.matches('^[a-zA-Z0-9_-]+\\.(jpg|jpeg|png|webp)$');
+
+      // 既存写真の上書き改ざん・不正削除を完全禁止
+      allow update, delete: if false;
+    }
+
+    // 上記以外の領域へのアクセスはすべて遮断
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

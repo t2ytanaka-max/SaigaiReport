@@ -1,0 +1,144 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 災害報告データの形式・必須項目・文字数・座標範囲を検証する関数
+    function isValidReport(data) {
+      return data.keys().hasOnly([
+               'id',
+               'corp',
+               'category',
+               'categoryDetail',
+               'status',
+               'memo',
+               'reportDate',
+               'managementId',
+               'photos',
+               'location',
+               'deviceId',
+               'timestamp',
+               'updated_at'
+             ])
+          && data.keys().hasAll([
+               'corp',
+               'category',
+               'status',
+               'reportDate',
+               'timestamp',
+               'deviceId'
+             ])
+          && data.corp is string && data.corp.size() > 0 && data.corp.size() <= 100
+          && data.category is string && data.category.size() > 0 && data.category.size() <= 100
+          && data.status in [
+               '対応中',
+               '応急処置済み２次対応者へ引き継ぎ',
+               '現場確認済み 対応不可',
+               '現場不明 差戻し',
+               '終了'
+             ]
+          && data.reportDate is string && data.reportDate.size() > 0 && data.reportDate.size() <= 50
+          && data.timestamp is number
+          && data.deviceId is string && data.deviceId.size() > 0 && data.deviceId.size() <= 100
+          && (!('managementId' in data) || data.managementId == null || (data.managementId is string && data.managementId.size() <= 50))
+          && (!('categoryDetail' in data) || data.categoryDetail == null || (data.categoryDetail is string && data.categoryDetail.size() <= 200))
+          && (!('memo' in data) || data.memo == null || (data.memo is string && data.memo.size() <= 2000))
+          && (!('photos' in data) || data.photos == null || (data.photos is list && data.photos.size() <= 20))
+          && (!('location' in data) || data.location == null || (
+               data.location is map
+               && data.location.keys().hasOnly(['lat', 'lng'])
+               && data.location.lat is number
+               && data.location.lng is number
+               && data.location.lat >= -90
+               && data.location.lat <= 90
+               && data.location.lng >= -180
+               && data.location.lng <= 180
+             ));
+    }
+
+    // 1. 災害報告データ（reports）の保護ルール
+    match /reports/{reportId} {
+      // アプリでの一覧・地図表示のため読み取りを許可
+      allow read: if true;
+
+      // 新規作成は正しい形式の報告データのみ許可
+      allow create: if isValidReport(request.resource.data);
+
+      // 更新は正しい形式かつ既存の管理番号（managementId）の改ざんがない場合のみ許可
+      allow update: if isValidReport(request.resource.data)
+                    && (!('managementId' in resource.data)
+                        || resource.data.managementId == null
+                        || request.resource.data.managementId == resource.data.managementId);
+
+      // 外部およびアプリ画面からの不正削除・誤削除を完全禁止（管理者のみFirebaseコンソールから削除可能）
+      allow delete: if false;
+    }
+
+    // 2. LIVE配信データ（live_streams）の保護ルール
+    match /live_streams/{streamId} {
+      allow read: if true;
+
+      // 配信データは必須項目・Base64画像形式・サイズ上限を満たす場合のみ許可
+      allow create, update: if request.resource.data.keys().hasOnly([
+                              'corp',
+                              'image',
+                              'status',
+                              'memo',
+                              'timestamp',
+                              'deviceId'
+                            ])
+                            && request.resource.data.keys().hasAll([
+                              'corp',
+                              'image',
+                              'status',
+                              'timestamp',
+                              'deviceId'
+                            ])
+                            && request.resource.data.corp is string
+                            && request.resource.data.corp.size() > 0
+                            && request.resource.data.corp.size() <= 100
+                            && request.resource.data.corp == streamId
+                            && request.resource.data.status == 'LIVE'
+                            && request.resource.data.image is string
+                            && request.resource.data.image.matches('^data:image/(jpeg|png|webp);base64,.*')
+                            && request.resource.data.image.size() <= 500000
+                            && request.resource.data.timestamp is number
+                            && request.resource.data.deviceId is string
+                            && request.resource.data.deviceId.size() > 0
+                            && request.resource.data.deviceId.size() <= 100
+                            && (!('memo' in request.resource.data)
+                                || request.resource.data.memo == null
+                                || (request.resource.data.memo is string && request.resource.data.memo.size() <= 500));
+
+      // 配信停止・自動切断・残像削除およびCloud Functions通知トリガー動作のため削除を許可
+      allow delete: if true;
+    }
+
+    // 3. プッシュ通知用トークン（fcm_tokens）の保護ルール
+    match /fcm_tokens/{deviceId} {
+      // 外部からトークン一覧を盗み見たり削除したりできないよう完全禁止
+      allow read, delete: if false;
+
+      // 端末からのトークン登録・更新のみ許可
+      allow create, update: if request.resource.data.keys().hasOnly([
+                              'token',
+                              'deviceId',
+                              'platform',
+                              'updatedAt'
+                            ])
+                            && request.resource.data.keys().hasAll(['token', 'deviceId'])
+                            && request.resource.data.token is string
+                            && request.resource.data.token.size() > 20
+                            && request.resource.data.token.size() <= 500
+                            && request.resource.data.deviceId is string
+                            && request.resource.data.deviceId == deviceId
+                            && request.resource.data.deviceId.size() <= 100
+                            && (!('platform' in request.resource.data)
+                                || (request.resource.data.platform is string && request.resource.data.platform.size() <= 50));
+    }
+
+    // 4. 上記以外の未知のコレクションへのアクセスはすべて遮断
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

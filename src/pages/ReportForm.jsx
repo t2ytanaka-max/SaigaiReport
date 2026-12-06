@@ -455,7 +455,7 @@ export default function ReportForm() {
                             const photoStr = finalFormData.photos[i];
                             // Only upload if it's base64 data
                             if (photoStr.startsWith('data:')) {
-                                const photoRef = ref(storage, `photos/${reportId}/${i}.jpg`);
+                                const photoRef = ref(storage, `photos/${reportId}/${Date.now()}_${i}.jpg`);
                                 await uploadString(photoRef, photoStr, 'data_url');
                                 const downloadURL = await getDownloadURL(photoRef);
                                 updatedPhotos.push(downloadURL);

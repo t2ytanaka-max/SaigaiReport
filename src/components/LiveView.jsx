@@ -1,9 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from './ui/Button';
 import { db_fs } from '../lib/firebase';
+import { firebaseConfig } from '../config';
 import { collection, query, onSnapshot, doc, setDoc, deleteDoc, getDocs } from 'firebase/firestore';
 import { Video, Camera, StopCircle, Eye, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { getMyDeviceId } from '../lib/notifications';
+
+const STREAM_TIMEOUT_MS = 30000; // 30秒以上更新がない配信を除外
+const FUTURE_CLOCK_TOLERANCE_MS = 15000; // 端末時計ズレ許容（未来方向15秒）
+const STALE_CLEANUP_MS = 60000; // 60秒以上古い配信の物理削除
+
+// 配信データが現在有効（タイムアウトしていない）かを判定するヘルパー関数
+const isStreamActive = (stream, now) => {
+    if (!stream || stream.status !== 'LIVE' || typeof stream.timestamp !== 'number') {
+        return false;
+    }
+    const diff = now - stream.timestamp;
+    return diff > -FUTURE_CLOCK_TOLERANCE_MS && diff < STREAM_TIMEOUT_MS;
+};
 
 const corps = [
     '1分団（久原）', '1分団（前船津）', '2分団', '3分団', '4分団（武部）', '4分団（大多武）',
@@ -44,22 +58,28 @@ export default function LiveView() {
     const canvasRef = useRef(null);
     const streamRef = useRef(null);
     const latestCorpRef = useRef(myCorp);
+    const isBroadcastingRef = useRef(false);
+    const memoRef = useRef(memo);
 
     useEffect(() => {
         latestCorpRef.current = myCorp;
     }, [myCorp]);
 
+    useEffect(() => {
+        memoRef.current = memo;
+    }, [memo]);
+
     // Watching mode stream listener & cleanup timer
     useEffect(() => {
         if (mode === 'watch' && db_fs) {
-            // 古いゴミデータの物理クリーンアップ（1分以上更新がないデータを削除）
+            // 古いゴミデータの物理クリーンアップ（60秒以上更新がないデータを削除）
             const cleanupQuery = query(collection(db_fs, "live_streams"));
             getDocs(cleanupQuery).then(snapshot => {
                 const now = Date.now();
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
                     // 60秒以上古いストリームデータを物理削除
-                    if (data.timestamp && (now - data.timestamp > 60000 || now - data.timestamp < -60000)) {
+                    if (data.timestamp && (now - data.timestamp > STALE_CLEANUP_MS || now - data.timestamp < -STALE_CLEANUP_MS)) {
                         deleteDoc(doc(db_fs, "live_streams", docSnap.id))
                             .then(() => console.log(`Cleaned up stale stream for ${docSnap.id}`))
                             .catch(e => console.error(e));
@@ -75,11 +95,8 @@ export default function LiveView() {
                         id: doc.id,
                         ...doc.data()
                     }))
-                    // 15秒以上更新がない、または未来の時刻すぎる配信（時計のズレ）は除外
-                    .filter(s => {
-                        const diff = now - (s.timestamp || 0);
-                        return diff > -10000 && diff < 15000;
-                    });
+                    // 30秒以上更新がない配信を除外
+                    .filter(s => isStreamActive(s, now));
                 setActiveStreams(streams);
             }, (err) => {
                 console.error("Live streams listen error:", err);
@@ -88,10 +105,7 @@ export default function LiveView() {
             // 5秒ごとに現在時刻で古いストリームを再フィルタリングするタイマー
             const interval = setInterval(() => {
                 const now = Date.now();
-                setActiveStreams(prev => prev.filter(s => {
-                    const diff = now - (s.timestamp || 0);
-                    return diff > -10000 && diff < 15000;
-                }));
+                setActiveStreams(prev => prev.filter(s => isStreamActive(s, now)));
             }, 5000);
 
             return () => {
@@ -101,8 +115,62 @@ export default function LiveView() {
         }
     }, [mode]);
 
+    // Firestore上の配信データを削除する共通ヘルパー（画面終了時はkeepalive付きREST DELETEも併用）
+    const cleanupStreamDoc = (targetCorp, useKeepalive = false) => {
+        if (!targetCorp || !db_fs) return;
+        deleteDoc(doc(db_fs, "live_streams", targetCorp)).catch(e => console.error(e));
+        if (useKeepalive && firebaseConfig?.projectId) {
+            const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/live_streams/${encodeURIComponent(targetCorp)}`;
+            fetch(url, { method: 'DELETE', keepalive: true }).catch(() => {});
+        }
+    };
+
+    const stopBroadcast = (options = {}) => {
+        const useKeepalive = Boolean(options?.useKeepalive);
+        const wasBroadcasting = isBroadcastingRef.current;
+        isBroadcastingRef.current = false;
+        setIsBroadcasting(false);
+
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach(track => track.stop());
+            streamRef.current = null;
+        }
+        if (videoRef.current) {
+            videoRef.current.srcObject = null;
+        }
+
+        // 実際に配信中だった場合のみFirestoreの配信レコードを削除する（他端末の誤削除を防止）
+        if (wasBroadcasting) {
+            cleanupStreamDoc(latestCorpRef.current, useKeepalive);
+        }
+    };
+
+    // 画面終了・タブ閉じ・アプリ切り替え（バックグラウンド移行）時の自動切断
     useEffect(() => {
-        return () => stopBroadcast();
+        const handleUnload = () => {
+            if (isBroadcastingRef.current) {
+                stopBroadcast({ useKeepalive: true });
+            }
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'hidden' && isBroadcastingRef.current) {
+                stopBroadcast({ useKeepalive: true });
+            }
+        };
+
+        window.addEventListener('beforeunload', handleUnload);
+        window.addEventListener('pagehide', handleUnload);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleUnload);
+            window.removeEventListener('pagehide', handleUnload);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            if (isBroadcastingRef.current) {
+                stopBroadcast({ useKeepalive: false });
+            }
+        };
     }, []);
 
     useInterval(() => {
@@ -128,6 +196,7 @@ export default function LiveView() {
                 audio: false
             });
             streamRef.current = stream;
+            isBroadcastingRef.current = true;
             setIsBroadcasting(true);
             
             setTimeout(async () => {
@@ -139,26 +208,15 @@ export default function LiveView() {
                 sendFrame();
             }, 100);
         } catch (err) {
+            isBroadcastingRef.current = false;
             setErrorMsg(`カメラ起動失敗: ${err.message}`);
             setIsLoading(false);
             setIsBroadcasting(false);
         }
     };
 
-    const stopBroadcast = () => {
-        const targetCorp = latestCorpRef.current;
-        if (targetCorp && db_fs) {
-            deleteDoc(doc(db_fs, "live_streams", targetCorp)).catch(e => console.error(e));
-        }
-        if (streamRef.current) {
-            streamRef.current.getTracks().forEach(track => track.stop());
-            streamRef.current = null;
-        }
-        setIsBroadcasting(false);
-    };
-
     const sendFrame = async () => {
-        if (!videoRef.current || !canvasRef.current || !isBroadcasting || isSendingRef.current || !db_fs) return;
+        if (!videoRef.current || !canvasRef.current || !isBroadcastingRef.current || isSendingRef.current || !db_fs) return;
         
         try {
             isSendingRef.current = true;
@@ -181,11 +239,11 @@ export default function LiveView() {
 
             const base64Image = canvas.toDataURL('image/jpeg', 0.3);
 
-            await setDoc(doc(db_fs, "live_streams", myCorp), {
-                corp: myCorp,
+            await setDoc(doc(db_fs, "live_streams", latestCorpRef.current || myCorp), {
+                corp: latestCorpRef.current || myCorp,
                 image: base64Image,
                 status: 'LIVE',
-                memo: memo,
+                memo: memoRef.current,
                 timestamp: Date.now(),
                 deviceId: getMyDeviceId()
             });
@@ -229,8 +287,8 @@ export default function LiveView() {
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 gap-6">
-                            {activeStreams.map((s, i) => (
-                                <div key={i} className="group relative bg-black rounded-3xl overflow-hidden shadow-xl border-2 border-white aspect-video sm:aspect-auto">
+                            {activeStreams.map((s) => (
+                                <div key={s.id} className="group relative bg-black rounded-3xl overflow-hidden shadow-xl border-2 border-white aspect-video sm:aspect-auto">
                                     {/* Overlay Header */}
                                     <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/80 to-transparent p-4 z-10 flex justify-between items-start">
                                         <div className="flex flex-col">
@@ -302,7 +360,7 @@ export default function LiveView() {
                             </Button>
                             
                             <p className="text-xs text-gray-800 text-center font-black px-4 leading-relaxed bg-yellow-50 py-3 rounded-xl border border-yellow-100 shadow-inner">
-                                ３秒おきに最新画像を送信します。<br />通信環境をご確認ください。<br />配信中はカメラを閉じないでください。
+                                ３秒おきに最新画像を送信します。<br />通信環境をご確認ください。<br />画面を閉じたり別アプリへ切り替えると配信は自動で終了します。
                             </p>
                         </div>
                     ) : (
