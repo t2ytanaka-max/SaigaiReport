@@ -5,7 +5,7 @@ import { getOutbox, deleteFromOutbox } from '../lib/db';
 import { db_fs } from '../lib/firebase';
 import { collection, query, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
 import { Trash2, MapPin, List, Map as MapIcon, Plus, Edit, Image as ImageIcon, Bell, BellOff, Video, ChevronRight, Clock, Info, Printer, TableProperties, FileSpreadsheet } from 'lucide-react';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import LiveView from '../components/LiveView';
@@ -55,6 +55,70 @@ const RemoteImage = ({ src, alt, className, onClick, ...props }) => {
             onClick={onClick}
             {...props}
         />
+    );
+};
+
+// 位置情報未取得・報告0件時の初期表示座標（大村市役所付近）
+const OMURA_CITY_CENTER = [32.9036, 129.9585];
+
+/**
+ * 現在地を取得し、青い丸印で地図上に表示するコンポーネント
+ * 報告が0件の場合は取得した現在地へ地図を自動で移動する
+ */
+const CurrentLocationLayer = ({ hasReports }) => {
+    const map = useMap();
+    const [currentPos, setCurrentPos] = useState(null);
+    const hasAutoCentered = useRef(false);
+    const hasReportsRef = useRef(hasReports);
+
+    useEffect(() => {
+        hasReportsRef.current = hasReports;
+    }, [hasReports]);
+
+    useEffect(() => {
+        let isMounted = true;
+        if (typeof navigator !== 'undefined' && navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    if (!isMounted) return;
+                    const latlng = [pos.coords.latitude, pos.coords.longitude];
+                    setCurrentPos(latlng);
+                    if (!hasReportsRef.current && !hasAutoCentered.current) {
+                        map.setView(latlng, 15);
+                        hasAutoCentered.current = true;
+                    }
+                },
+                (err) => {
+                    console.warn('現在地の取得に失敗しました:', err);
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+            );
+        }
+        return () => {
+            isMounted = false;
+        };
+    }, [map]);
+
+    if (!currentPos) return null;
+
+    return (
+        <>
+            <CircleMarker
+                center={currentPos}
+                radius={16}
+                pathOptions={{ color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.2, weight: 0 }}
+                interactive={false}
+            />
+            <CircleMarker
+                center={currentPos}
+                radius={7}
+                pathOptions={{ color: '#ffffff', fillColor: '#2563eb', fillOpacity: 1, weight: 2.5 }}
+            >
+                <Popup>
+                    <div className="font-bold text-xs text-blue-700">現在地</div>
+                </Popup>
+            </CircleMarker>
+        </>
     );
 };
 
@@ -184,11 +248,16 @@ export default function ReportHistory() {
 
     const mapCenter = useMemo(() => {
         const points = reports.filter(r => r.data?.location?.lat);
-        if (points.length === 0) return [35.681236, 139.767125];
+        if (points.length === 0) return OMURA_CITY_CENTER;
         const sumLat = points.reduce((sum, r) => sum + Number(r.data.location.lat), 0);
         const sumLng = points.reduce((sum, r) => sum + Number(r.data.location.lng), 0);
         return [sumLat / points.length, sumLng / points.length];
     }, [reports]);
+
+    const hasLocationReports = useMemo(
+        () => reports.some(r => r.data?.location?.lat && r.data?.location?.lng),
+        [reports]
+    );
 
     // CSV出力関数（BOM付きUTF-8でExcelが日本語を正しく読める）
     // ※列の並びは印刷一覧表と同じ順番
@@ -409,6 +478,7 @@ export default function ReportHistory() {
                     <div className="h-[calc(100vh-200px)] w-full rounded-3xl overflow-hidden shadow-2xl border-4 border-white relative z-0">
                         <MapContainer center={mapCenter} zoom={13} style={{ height: '100%', width: '100%' }}>
                             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
+                            <CurrentLocationLayer hasReports={hasLocationReports} />
                             {reports.map((item) => {
                                 const report = item.data;
                                 if (!report?.location?.lat || !report?.location?.lng) return null;
