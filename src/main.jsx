@@ -36,3 +36,25 @@ if (!rootElement) {
     rootElement.innerHTML = '<div style="padding:20px; color:red;">エラーが発生しました: ' + error.message + '</div>';
   }
 }
+
+// Service Worker の自動更新検知と最新版への自動切替
+if ('serviceWorker' in navigator) {
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let isReloading = false;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !isReloading) {
+      isReloading = true;
+      window.location.reload();
+    }
+  });
+
+  // アプリへ戻った（フォアグラウンド復帰）際に更新を確認する
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (reg) reg.update().catch(() => {});
+      });
+    }
+  });
+}

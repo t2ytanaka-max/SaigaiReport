@@ -286,7 +286,7 @@ export default function LiveView() {
                             <p className="text-[10px] text-gray-400 mt-1 uppercase tracking-widest">No active live streams</p>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {activeStreams.map((s) => (
                                 <div key={s.id} className="group relative bg-black rounded-3xl overflow-hidden shadow-xl border-2 border-white aspect-video sm:aspect-auto">
                                     {/* Overlay Header */}

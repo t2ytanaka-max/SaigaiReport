@@ -170,7 +170,7 @@ export default function ReportHistory() {
     const [selectedImage, setSelectedImage] = useState(null);
     const [showPolicy, setShowPolicy] = useState(false);
     const [policyData, setPolicyData] = useState(null);
-    const [isDesktop, setIsDesktop] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false));
+    const [isDesktop, setIsDesktop] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : false));
     const [timelineWidth, setTimelineWidth] = useState(() => {
         if (typeof window === 'undefined') return 36;
         const saved = Number(localStorage.getItem('saigai_pc_timeline_width'));
@@ -185,10 +185,10 @@ export default function ReportHistory() {
     const previousReportIds = useRef(new Set());
     const isFirstLoad = useRef(true);
 
-    // 画面幅がパソコンサイズ（1024px以上）かをリアルタイムに監視
+    // 画面幅がパソコンサイズ（768px以上）かをリアルタイムに監視
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        const mql = window.matchMedia('(min-width: 1024px)');
+        const mql = window.matchMedia('(min-width: 768px)');
         const handleChange = (e) => setIsDesktop(e.matches);
         setIsDesktop(mql.matches);
         mql.addEventListener('change', handleChange);
@@ -610,15 +610,15 @@ export default function ReportHistory() {
         <div className={`mx-auto bg-gray-50 print:bg-white print:max-w-none print:w-full print:h-auto print:overflow-visible print:pb-0 relative font-sans ${isDashboardMode ? 'w-full h-screen overflow-hidden flex flex-col' : isDesktop ? 'w-full min-h-screen flex flex-col pb-6' : 'max-w-md min-h-screen pb-24'}`}>
             {/* Header */}
             {isDesktop ? (
-                <header className="sticky top-0 bg-white/95 backdrop-blur-md z-[100] border-b border-gray-200 px-6 py-3 shadow-sm shrink-0">
-                    <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 bg-red-600 rounded-xl flex items-center justify-center text-white shadow-md">
+                <header className="sticky top-0 bg-white/95 backdrop-blur-md z-[100] border-b border-gray-200 px-4 lg:px-6 py-3 shadow-sm shrink-0">
+                    <div className="flex items-center justify-between gap-2 lg:gap-4">
+                        <div className="flex items-center gap-2 lg:gap-3">
+                            <div className="w-9 h-9 bg-red-600 rounded-xl flex items-center justify-center text-white shadow-md shrink-0">
                                 <Bell size={20} className="animate-pulse" />
                             </div>
                             <div className="flex items-center gap-2.5">
-                                <h1 className="text-xl font-black tracking-tight text-gray-900 leading-none">リアルタイム災害情報</h1>
-                                <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-black">本部PC表示</span>
+                                <h1 className="text-base lg:text-xl font-black tracking-tight text-gray-900 leading-none whitespace-nowrap">リアルタイム災害情報</h1>
+                                <span className="hidden lg:inline-block px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-black whitespace-nowrap">本部PC表示</span>
                             </div>
                         </div>
 
@@ -626,26 +626,26 @@ export default function ReportHistory() {
                         <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
                             <button
                                 onClick={() => setViewMode('list')}
-                                className={`px-4 py-2 text-sm font-black rounded-lg flex items-center gap-2 transition-all ${viewMode === 'list' || viewMode === 'map' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                                className={`px-3 lg:px-4 py-2 text-xs lg:text-sm font-black rounded-lg flex items-center gap-1.5 lg:gap-2 transition-all whitespace-nowrap ${viewMode === 'list' || viewMode === 'map' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
                             >
                                 <LayoutDashboard size={16} /> 本部画面（地図＋一覧）
                             </button>
                             <button
                                 onClick={() => setViewMode('live')}
-                                className={`px-4 py-2 text-sm font-black rounded-lg flex items-center gap-2 transition-all ${viewMode === 'live' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                                className={`px-3 lg:px-4 py-2 text-xs lg:text-sm font-black rounded-lg flex items-center gap-1.5 lg:gap-2 transition-all whitespace-nowrap ${viewMode === 'live' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
                             >
                                 <Video size={16} /> LIVE配信
                             </button>
                             <button
                                 onClick={() => setViewMode('table')}
-                                className={`px-4 py-2 text-sm font-black rounded-lg flex items-center gap-2 transition-all ${viewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                                className={`px-3 lg:px-4 py-2 text-xs lg:text-sm font-black rounded-lg flex items-center gap-1.5 lg:gap-2 transition-all whitespace-nowrap ${viewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
                             >
                                 <TableProperties size={16} /> 一覧表
                             </button>
                         </div>
 
-                        <Link to="/report">
-                            <Button className="bg-red-600 hover:bg-red-700 text-white font-black px-4 h-10 rounded-xl shadow-md flex items-center gap-1.5">
+                        <Link to="/report" className="shrink-0">
+                            <Button className="bg-red-600 hover:bg-red-700 text-white font-black px-3 lg:px-4 h-10 text-xs lg:text-sm rounded-xl shadow-md flex items-center gap-1.5 whitespace-nowrap">
                                 <Plus size={18} strokeWidth={3} /> 新規報告
                             </Button>
                         </Link>
@@ -694,7 +694,7 @@ export default function ReportHistory() {
                         {isTimelineOpen && (
                             <section
                                 style={{ width: `${timelineWidth}%` }}
-                                className="h-full flex flex-col bg-gray-50 border-r border-gray-200 shrink-0 min-w-[260px]"
+                                className="h-full flex flex-col bg-gray-50 border-r border-gray-200 shrink-0 min-w-[220px]"
                             >
                                 <div className="px-4 py-2.5 bg-white border-b border-gray-200 flex items-center justify-between shrink-0">
                                     <div className="flex items-center gap-2">
@@ -827,7 +827,7 @@ export default function ReportHistory() {
                                                       />
                                                     : <span className="text-gray-300 text-xs">-</span>}
                                             </td>
-                                            <td className="py-2 px-3 text-xs print:text-[10px] font-medium text-gray-600 max-w-[220px] lg:max-w-md overflow-hidden text-ellipsis whitespace-nowrap lg:whitespace-normal print:whitespace-normal print:max-w-none print:w-auto print:overflow-visible print:break-words">
+                                            <td className="py-2 px-3 text-xs print:text-[10px] font-medium text-gray-600 max-w-[220px] md:max-w-md overflow-hidden text-ellipsis whitespace-nowrap md:whitespace-normal print:whitespace-normal print:max-w-none print:w-auto print:overflow-visible print:break-words">
                                                 {report?.memo || ''}
                                             </td>
                                         </tr>

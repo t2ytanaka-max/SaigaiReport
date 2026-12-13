@@ -1,4 +1,12 @@
-import { precacheAndRoute } from 'workbox-precaching';
+import { clientsClaim } from 'workbox-core';
+import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching';
+
+// 新しいバージョンのService Workerが公開されたら待機せず即座に有効化・適用する
+self.skipWaiting();
+clientsClaim();
+
+// 古いバージョンのキャッシュを自動削除する
+cleanupOutdatedCaches();
 
 // Vite PWA プラグインがビルド時にキャッシュ対象のファイルリストを注入します
 precacheAndRoute(self.__WB_MANIFEST);
