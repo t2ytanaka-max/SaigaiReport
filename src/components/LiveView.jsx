@@ -260,7 +260,7 @@ export default function LiveView() {
     return (
         <div className="bg-gray-50 p-2 sm:p-4 rounded-3xl min-h-[400px]">
             {/* View Switcher */}
-            <div className="flex bg-gray-200/50 p-1.5 rounded-2xl mb-6 shadow-inner">
+            <div className="flex bg-gray-200/50 p-1.5 rounded-2xl mb-6 shadow-inner max-w-xl mx-auto">
                 <button 
                     onClick={() => { setMode('watch'); stopBroadcast(); }} 
                     className={`flex-1 py-3 text-sm font-black rounded-xl flex items-center justify-center gap-2 transition-all ${mode === 'watch' ? 'bg-white text-red-600 shadow-md transform scale-[1.02]' : 'text-gray-500'}`}
@@ -286,7 +286,7 @@ export default function LiveView() {
                             <p className="text-[10px] text-gray-400 mt-1 uppercase tracking-widest">No active live streams</p>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 gap-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             {activeStreams.map((s) => (
                                 <div key={s.id} className="group relative bg-black rounded-3xl overflow-hidden shadow-xl border-2 border-white aspect-video sm:aspect-auto">
                                     {/* Overlay Header */}
@@ -317,7 +317,7 @@ export default function LiveView() {
                     )}
                 </div>
             ) : (
-                <div className="space-y-6 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                <div className="space-y-6 bg-white p-6 rounded-3xl shadow-sm border border-gray-100 max-w-2xl mx-auto">
                     {errorMsg && (
                         <div className="bg-red-50 border-2 border-red-100 text-red-600 p-4 rounded-2xl text-sm font-bold flex items-center gap-3 animate-in slide-in-from-top-4 duration-300">
                             <AlertCircle size={20} className="shrink-0" />

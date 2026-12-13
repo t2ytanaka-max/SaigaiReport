@@ -58,7 +58,7 @@ function LocationMarker({ position, setPosition, isEditMode }) {
 // Pre-confirm View Component
 const ConfirmView = ({ data, onBack, onSend }) => {
     return (
-        <div className="space-y-6 pb-24 bg-gray-50 min-h-screen p-4">
+        <div className="max-w-md lg:max-w-3xl mx-auto space-y-6 pb-24 bg-gray-50 min-h-screen p-4 lg:p-6">
             <header className="border-b border-gray-200 pb-2 mb-4">
                 <h1 className="text-xl font-bold text-gray-800">報告内容確認</h1>
                 <p className="text-sm text-gray-500">以下の内容で報告しますか？</p>
@@ -112,9 +112,11 @@ const ConfirmView = ({ data, onBack, onSend }) => {
                 </div>
             </div>
 
-            <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 z-10 shadow-lg flex gap-3">
-                <Button className="flex-1 text-lg h-14" variant="secondary" onClick={onBack}>修正する</Button>
-                <Button className="flex-1 text-lg h-14 bg-red-600 hover:bg-red-700" onClick={onSend}>送信する</Button>
+            <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 z-10 shadow-lg">
+                <div className="max-w-md lg:max-w-3xl mx-auto flex gap-3">
+                    <Button className="flex-1 text-lg h-14" variant="secondary" onClick={onBack}>修正する</Button>
+                    <Button className="flex-1 text-lg h-14 bg-red-600 hover:bg-red-700" onClick={onSend}>送信する</Button>
+                </div>
             </div>
         </div>
     )
@@ -509,7 +511,7 @@ export default function ReportForm() {
     }
 
     return (
-        <div className="max-w-md mx-auto p-4 space-y-6 pb-24 bg-gray-50 min-h-screen">
+        <div className="max-w-md lg:max-w-5xl mx-auto p-4 lg:p-6 space-y-6 pb-24 bg-gray-50 min-h-screen">
             <header className="border-b border-gray-200 pb-3 mb-4">
                 <div className="flex justify-between items-center">
                     <div>
@@ -528,6 +530,8 @@ export default function ReportForm() {
 
             <form onSubmit={handleSubmit(onConfirm)} className="space-y-6">
                 {/* Date Input Removed - Auto set on send */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-5 space-y-6">
 
                 {/* Corp */}
                 <section className="bg-white p-4 rounded-lg shadow-sm">
@@ -716,7 +720,9 @@ export default function ReportForm() {
                         </div>
                     )}
                 </section>
+                </div>
 
+                <div className="lg:col-span-7 space-y-6">
                 {/* Photo */}
                 <section className="bg-white p-4 rounded-lg shadow-sm">
                     <label className="block text-sm font-bold text-gray-700 mb-2">写真</label>
@@ -772,7 +778,7 @@ export default function ReportForm() {
                 {/* Location */}
                 <section className="bg-white p-4 rounded-lg shadow-sm">
                     <label className="block text-sm font-bold text-gray-700 mb-2">位置情報 <span className="text-red-600 text-xs ml-1">自動マーキング 手動変更も可能</span></label>
-                    <div className="h-64 rounded-md border border-gray-300 overflow-hidden relative z-0">
+                    <div className="h-64 lg:h-80 rounded-md border border-gray-300 overflow-hidden relative z-0">
                         <MapContainer center={[35.6895, 139.6917]} zoom={13} style={{ height: '100%', width: '100%' }}>
                             <TileLayer
                                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -808,15 +814,21 @@ export default function ReportForm() {
                         </Button>
                     </div>
                 </section>
+                </div>
 
                 {/* Memo */}
+                <div className="lg:col-span-12">
                 <section className="bg-white p-4 rounded-lg shadow-sm">
                     <label className="block text-sm font-bold text-gray-700 mb-2">追加情報記入 <span className="text-blue-600 text-xs ml-1">任意</span></label>
                     <textarea className="flex w-full min-h-[100px] rounded-md border border-gray-300 bg-white px-3 py-2 text-base placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600" {...register('memo')} placeholder="被害状況など"></textarea>
                 </section>
+                </div>
+                </div>
 
                 <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 z-10 shadow-lg">
-                    <Button type="submit" className="w-full text-lg h-14 bg-red-600 hover:bg-red-700 shadow-md" size="lg">確認画面へ</Button>
+                    <div className="max-w-md lg:max-w-5xl mx-auto">
+                        <Button type="submit" className="w-full text-lg h-14 bg-red-600 hover:bg-red-700 shadow-md" size="lg">確認画面へ</Button>
+                    </div>
                 </div>
 
                 {/* Footer with Version Indicator */}

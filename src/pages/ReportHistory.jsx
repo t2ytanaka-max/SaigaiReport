@@ -4,7 +4,7 @@ import { Button } from '../components/ui/Button';
 import { getOutbox, deleteFromOutbox } from '../lib/db';
 import { db_fs } from '../lib/firebase';
 import { collection, query, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
-import { Trash2, MapPin, List, Map as MapIcon, Plus, Edit, Image as ImageIcon, Bell, BellOff, Video, ChevronRight, Clock, Info, Printer, TableProperties, FileSpreadsheet } from 'lucide-react';
+import { Trash2, MapPin, List, Map as MapIcon, Plus, Edit, Image as ImageIcon, Bell, BellOff, Video, ChevronRight, Clock, Info, Printer, TableProperties, FileSpreadsheet, ChevronLeft, PanelLeftClose, PanelLeftOpen, GripVertical, LayoutDashboard } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -122,6 +122,47 @@ const CurrentLocationLayer = ({ hasReports }) => {
     );
 };
 
+/**
+ * 地図コンテナのリサイズ追従とタイムライン選択時の自動フォーカスを制御するコンポーネント
+ */
+const MapController = ({ resizeKey, focusLocation, markerRefs }) => {
+    const map = useMap();
+
+    useEffect(() => {
+        const container = map.getContainer();
+        let observer;
+        if (typeof ResizeObserver !== 'undefined' && container) {
+            observer = new ResizeObserver(() => {
+                map.invalidateSize({ animate: false });
+            });
+            observer.observe(container);
+        }
+        return () => {
+            if (observer) observer.disconnect();
+        };
+    }, [map]);
+
+    useEffect(() => {
+        map.invalidateSize({ animate: false });
+        const timer = setTimeout(() => {
+            map.invalidateSize({ animate: false });
+        }, 180);
+        return () => clearTimeout(timer);
+    }, [map, resizeKey]);
+
+    useEffect(() => {
+        if (focusLocation && typeof focusLocation.lat === 'number' && typeof focusLocation.lng === 'number') {
+            map.flyTo([focusLocation.lat, focusLocation.lng], 16, { duration: 0.6 });
+            const targetMarker = markerRefs.current?.[focusLocation.id];
+            if (targetMarker && typeof targetMarker.openPopup === 'function') {
+                targetMarker.openPopup();
+            }
+        }
+    }, [map, focusLocation, markerRefs]);
+
+    return null;
+};
+
 export default function ReportHistory() {
     const [reports, setReports] = useState([]);
     const [status, setStatus] = useState('loading');
@@ -129,8 +170,67 @@ export default function ReportHistory() {
     const [selectedImage, setSelectedImage] = useState(null);
     const [showPolicy, setShowPolicy] = useState(false);
     const [policyData, setPolicyData] = useState(null);
+    const [isDesktop, setIsDesktop] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false));
+    const [timelineWidth, setTimelineWidth] = useState(() => {
+        if (typeof window === 'undefined') return 36;
+        const saved = Number(localStorage.getItem('saigai_pc_timeline_width'));
+        return Number.isFinite(saved) && saved >= 22 && saved <= 65 ? saved : 36;
+    });
+    const [isTimelineOpen, setIsTimelineOpen] = useState(true);
+    const [isResizing, setIsResizing] = useState(false);
+    const [selectedReportId, setSelectedReportId] = useState(null);
+    const [focusLocation, setFocusLocation] = useState(null);
+    const splitContainerRef = useRef(null);
+    const markerRefs = useRef({});
     const previousReportIds = useRef(new Set());
     const isFirstLoad = useRef(true);
+
+    // 画面幅がパソコンサイズ（1024px以上）かをリアルタイムに監視
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const mql = window.matchMedia('(min-width: 1024px)');
+        const handleChange = (e) => setIsDesktop(e.matches);
+        setIsDesktop(mql.matches);
+        mql.addEventListener('change', handleChange);
+        return () => mql.removeEventListener('change', handleChange);
+    }, []);
+
+    // 境界線のマウスドラッグによるタイムライン幅調整
+    const handleResizeStart = (e) => {
+        e.preventDefault();
+        setIsResizing(true);
+    };
+
+    useEffect(() => {
+        if (!isResizing) return;
+        const prevUserSelect = document.body.style.userSelect;
+        const prevCursor = document.body.style.cursor;
+        document.body.style.userSelect = 'none';
+        document.body.style.cursor = 'col-resize';
+
+        const handlePointerMove = (e) => {
+            if (!splitContainerRef.current) return;
+            const rect = splitContainerRef.current.getBoundingClientRect();
+            if (rect.width <= 0) return;
+            const pct = ((e.clientX - rect.left) / rect.width) * 100;
+            const clamped = Math.min(65, Math.max(22, pct));
+            setTimelineWidth(clamped);
+            localStorage.setItem('saigai_pc_timeline_width', String(Math.round(clamped * 10) / 10));
+        };
+
+        const handlePointerUp = () => {
+            setIsResizing(false);
+        };
+
+        window.addEventListener('pointermove', handlePointerMove);
+        window.addEventListener('pointerup', handlePointerUp);
+        return () => {
+            window.removeEventListener('pointermove', handlePointerMove);
+            window.removeEventListener('pointerup', handlePointerUp);
+            document.body.style.userSelect = prevUserSelect;
+            document.body.style.cursor = prevCursor;
+        };
+    }, [isResizing]);
 
     const refreshData = async (serverData = []) => {
         try {
@@ -318,185 +418,345 @@ export default function ReportHistory() {
         return L.divIcon({ className: 'custom-icon', html: svgIcon, iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -30] });
     };
 
-    return (
-        <div className="max-w-md print:max-w-none print:w-full mx-auto min-h-screen bg-gray-50 print:bg-white pb-24 print:pb-0 relative font-sans">
-            {/* Header */}
-            <header className="sticky top-0 bg-white/90 backdrop-blur-md z-[100] border-b border-gray-100 p-4 shadow-sm">
-                <div className="flex justify-between items-center mb-3">
-                    <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center text-white shadow-lg">
-                            <Bell size={18} className="animate-pulse" />
+    const renderTimelineCards = () => {
+        if (reports.length === 0) {
+            return (
+                <div className="flex flex-col items-center justify-center py-24 text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200 mt-4">
+                    <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+                        <Info size={32} className="text-gray-300" />
+                    </div>
+                    <p className="font-bold text-base">現在、報告はありません</p>
+                </div>
+            );
+        }
+
+        return (
+            <div className="space-y-3">
+                {reports.map((item) => {
+                    const report = item.data;
+                    const statusColors = {
+                        '対応中': 'bg-red-600 text-white shadow-sm',
+                        '応急処置済み２次対応者へ引き継ぎ': 'bg-blue-600 text-white shadow-sm',
+                        '現場確認済み 対応不可': 'bg-purple-600 text-white shadow-sm',
+                        '現場不明 差戻し': 'bg-green-700 text-white shadow-sm',
+                        '終了': 'bg-gray-900 text-white shadow-sm',
+                    };
+                    const dateStr = (() => {
+                        try {
+                            let d = report?.reportDate ? new Date(report.reportDate) : (item.created_at ? new Date(item.created_at) : null);
+                            return (d && !isNaN(d.getTime())) ? d.toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '日時不明';
+                        } catch (e) { return '日時不明'; }
+                    })();
+                    const hasLoc = Boolean(report?.location?.lat && report?.location?.lng);
+                    const isSelected = isDesktop && selectedReportId === item.id;
+
+                    return (
+                        <div
+                            key={item.id}
+                            onClick={() => {
+                                if (isDesktop && hasLoc) {
+                                    setSelectedReportId(item.id);
+                                    setFocusLocation({
+                                        lat: Number(report.location.lat),
+                                        lng: Number(report.location.lng),
+                                        id: item.id,
+                                        ts: Date.now()
+                                    });
+                                }
+                            }}
+                            className={`bg-white rounded-2xl shadow-sm border overflow-hidden transition-all active:scale-[0.99] ${isDesktop && hasLoc ? 'cursor-pointer' : ''} ${isSelected ? 'ring-2 ring-blue-500 border-blue-400 bg-blue-50/20' : 'border-gray-100 hover:border-blue-100'}`}
+                        >
+                            {/* Status & Date Header (Restored but Larger) */}
+                            <div className="flex justify-between items-center px-4 py-2 bg-gray-50/80 border-b border-gray-100">
+                                <span className={`px-3 py-1 rounded-md text-xs font-black shadow-sm ${statusColors[report?.status] || 'bg-gray-200 text-gray-700'}`}>
+                                    {report?.status}
+                                </span>
+                                <div className="flex flex-col items-end gap-0.5">
+                                    {report?.managementId && (
+                                        <div className="text-[10px] font-mono font-black text-gray-500 bg-gray-100/80 px-1.5 py-0.5 rounded border border-gray-200">
+                                            No.{report.managementId}
+                                        </div>
+                                    )}
+                                    <div className="flex items-center text-gray-900 text-sm font-black gap-1.5">
+                                        <Clock size={14} className="text-gray-400" /> {dateStr}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="p-4 flex gap-4">
+                                {/* Photo (Left) - Restored size */}
+                                <div className="shrink-0">
+                                    {report?.photos?.[0] ? (
+                                        <RemoteImage
+                                            src={report.photos[0]}
+                                            alt="現場写真"
+                                            className="w-24 h-28 object-cover rounded-2xl border border-gray-100 shadow-sm cursor-zoom-in"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setSelectedImage(report.photos[0]);
+                                            }}
+                                        />
+                                    ) : (
+                                        <div className="w-24 h-28 bg-gray-50 rounded-2xl border border-dashed border-gray-100 flex flex-col items-center justify-center text-gray-300">
+                                            <ImageIcon size={28} />
+                                            <span className="text-[10px] font-bold mt-1 uppercase">No Photo</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Content (Right) - Larger Corp & Category */}
+                                <div className="flex-1 min-w-0 flex flex-col justify-between pt-1">
+                                    <div>
+                                        <div className="text-sm font-black text-blue-700 mb-1 flex items-center gap-1">
+                                            <MapPin size={14} /> {report?.corp}
+                                        </div>
+                                        <h2 className="text-xl font-black text-gray-900 leading-tight mb-2">
+                                            {report?.category}
+                                        </h2>
+                                        {report?.memo && (
+                                            <p className="text-sm text-gray-600 font-bold leading-relaxed whitespace-pre-wrap">
+                                                {report.memo}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="flex items-center justify-between mt-4">
+                                        <div className="flex gap-2">
+                                            {item.source === 'local' && (
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDelete(item.id);
+                                                    }}
+                                                    className="w-10 h-10 bg-red-50 text-red-600 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all border border-red-100 shadow-sm"
+                                                    title="削除"
+                                                >
+                                                    <Trash2 size={20} strokeWidth={2.5} />
+                                                </button>
+                                            )}
+                                            <Link
+                                                to="/report"
+                                                state={{ reportData: { ...item.data, id: item.id } }}
+                                                onClick={(e) => e.stopPropagation()}
+                                                className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all border border-blue-100 shadow-sm"
+                                                title="更新"
+                                            >
+                                                <Edit size={20} strokeWidth={2.5} />
+                                            </Link>
+                                            {report?.location && (
+                                                <a
+                                                    href={`https://www.google.com/maps/search/?api=1&query=${report.location.lat},${report.location.lng}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="w-10 h-10 bg-green-50 text-green-700 rounded-xl flex items-center justify-center hover:bg-green-700 hover:text-white transition-all border border-green-100 shadow-sm"
+                                                    title="地図"
+                                                >
+                                                    <MapPin size={20} strokeWidth={2.5} />
+                                                </a>
+                                            )}
+                                        </div>
+                                        <ChevronRight size={22} className="text-gray-300" />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <h1 className="text-xl font-black tracking-tighter text-gray-900 leading-none">リアルタイム災害情報</h1>
+                    );
+                })}
+            </div>
+        );
+    };
+
+    const renderMapView = () => (
+        <MapContainer center={mapCenter} zoom={13} style={{ height: '100%', width: '100%' }}>
+            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
+            <CurrentLocationLayer hasReports={hasLocationReports} />
+            <MapController
+                resizeKey={`${isTimelineOpen}-${Math.round(timelineWidth)}-${isDesktop}`}
+                focusLocation={focusLocation}
+                markerRefs={markerRefs}
+            />
+            {reports.map((item) => {
+                const report = item.data;
+                if (!report?.location?.lat || !report?.location?.lng) return null;
+                return (
+                    <Marker
+                        key={item.id}
+                        ref={(el) => {
+                            if (el) markerRefs.current[item.id] = el;
+                            else delete markerRefs.current[item.id];
+                        }}
+                        position={[Number(report.location.lat), Number(report.location.lng)]}
+                        icon={createStatusIcon(report.status)}
+                    >
+                        <Popup>
+                            <div className="p-1 min-w-[180px]">
+                                <div className="text-[10px] font-black text-blue-600">{report.corp}</div>
+                                <div className="font-bold text-gray-900 mb-1">{report.category}</div>
+                                {report.photos?.[0] && <RemoteImage src={report.photos[0]} className="w-full h-20 object-cover rounded-lg mb-2 shadow-sm" />}
+                                <div className="text-xs font-bold text-gray-600 mb-2">{report.status}</div>
+                                <Link to="/report" state={{ reportData: { ...item.data, id: item.id } }} className="text-blue-600 text-xs font-bold underline">詳細を確認</Link>
+                            </div>
+                        </Popup>
+                    </Marker>
+                );
+            })}
+        </MapContainer>
+    );
+
+    const isDashboardMode = isDesktop && (viewMode === 'list' || viewMode === 'map');
+
+    return (
+        <div className={`mx-auto bg-gray-50 print:bg-white print:max-w-none print:w-full print:h-auto print:overflow-visible print:pb-0 relative font-sans ${isDashboardMode ? 'w-full h-screen overflow-hidden flex flex-col' : isDesktop ? 'w-full min-h-screen flex flex-col pb-6' : 'max-w-md min-h-screen pb-24'}`}>
+            {/* Header */}
+            {isDesktop ? (
+                <header className="sticky top-0 bg-white/95 backdrop-blur-md z-[100] border-b border-gray-200 px-6 py-3 shadow-sm shrink-0">
+                    <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 bg-red-600 rounded-xl flex items-center justify-center text-white shadow-md">
+                                <Bell size={20} className="animate-pulse" />
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                                <h1 className="text-xl font-black tracking-tight text-gray-900 leading-none">リアルタイム災害情報</h1>
+                                <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-black">本部PC表示</span>
+                            </div>
+                        </div>
+
+                        {/* PC Navigation Tabs */}
+                        <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                            <button
+                                onClick={() => setViewMode('list')}
+                                className={`px-4 py-2 text-sm font-black rounded-lg flex items-center gap-2 transition-all ${viewMode === 'list' || viewMode === 'map' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                            >
+                                <LayoutDashboard size={16} /> 本部画面（地図＋一覧）
+                            </button>
+                            <button
+                                onClick={() => setViewMode('live')}
+                                className={`px-4 py-2 text-sm font-black rounded-lg flex items-center gap-2 transition-all ${viewMode === 'live' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                            >
+                                <Video size={16} /> LIVE配信
+                            </button>
+                            <button
+                                onClick={() => setViewMode('table')}
+                                className={`px-4 py-2 text-sm font-black rounded-lg flex items-center gap-2 transition-all ${viewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                            >
+                                <TableProperties size={16} /> 一覧表
+                            </button>
+                        </div>
+
+                        <Link to="/report">
+                            <Button className="bg-red-600 hover:bg-red-700 text-white font-black px-4 h-10 rounded-xl shadow-md flex items-center gap-1.5">
+                                <Plus size={18} strokeWidth={3} /> 新規報告
+                            </Button>
+                        </Link>
+                    </div>
+                    {status === 'loading' && <div className="absolute bottom-0 left-0 h-0.5 bg-blue-600 animate-progress w-full"></div>}
+                </header>
+            ) : (
+                <header className="sticky top-0 bg-white/90 backdrop-blur-md z-[100] border-b border-gray-100 p-4 shadow-sm">
+                    <div className="flex justify-between items-center mb-3">
+                        <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center text-white shadow-lg">
+                                <Bell size={18} className="animate-pulse" />
+                            </div>
+                            <div>
+                                <h1 className="text-xl font-black tracking-tighter text-gray-900 leading-none">リアルタイム災害情報</h1>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                {/* Status Tabs */}
-                <div className="flex bg-gray-100/80 p-1 rounded-xl">
-                    {[
-                        { id: 'list', icon: List, label: 'タイムライン' },
-                        { id: 'map', icon: MapIcon, label: '地図表示' },
-                        { id: 'live', icon: Video, label: 'LIVE配信' },
-                        { id: 'table', icon: TableProperties, label: '一覧表' }
-                    ].map((tab) => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setViewMode(tab.id)}
-                            className={`flex-1 py-2.5 text-sm font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all ${viewMode === tab.id ? 'bg-white text-blue-600 shadow-md transform scale-[1.02]' : 'text-gray-500 hover:text-gray-700'}`}
-                        >
-                            <tab.icon size={16} /> {tab.label}
-                        </button>
-                    ))}
-                </div>
-                {status === 'loading' && <div className="absolute bottom-0 left-0 h-0.5 bg-blue-600 animate-progress w-full"></div>}
-            </header>
+                    {/* Status Tabs */}
+                    <div className="flex bg-gray-100/80 p-1 rounded-xl">
+                        {[
+                            { id: 'list', icon: List, label: 'タイムライン' },
+                            { id: 'map', icon: MapIcon, label: '地図表示' },
+                            { id: 'live', icon: Video, label: 'LIVE配信' },
+                            { id: 'table', icon: TableProperties, label: '一覧表' }
+                        ].map((tab) => (
+                            <button
+                                key={tab.id}
+                                onClick={() => setViewMode(tab.id)}
+                                className={`flex-1 py-2.5 text-sm font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all ${viewMode === tab.id ? 'bg-white text-blue-600 shadow-md transform scale-[1.02]' : 'text-gray-500 hover:text-gray-700'}`}
+                            >
+                                <tab.icon size={16} /> {tab.label}
+                            </button>
+                        ))}
+                    </div>
+                    {status === 'loading' && <div className="absolute bottom-0 left-0 h-0.5 bg-blue-600 animate-progress w-full"></div>}
+                </header>
+            )}
 
             {/* Main Content */}
-            <main className="px-4 pt-4 print:p-0">
-                {viewMode === 'list' ? (
-                    reports.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-24 text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200 mt-4">
-                            <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                                <Info size={32} className="text-gray-300" />
-                            </div>
-                            <p className="font-bold text-base">現在、報告はありません</p>
-                        </div>
-                    ) : (
-                        <div className="space-y-3">
-                            {reports.map((item) => {
-                                const report = item.data;
-                                const statusColors = {
-                                    '対応中': 'bg-red-600 text-white shadow-sm',
-                                    '応急処置済み２次対応者へ引き継ぎ': 'bg-blue-600 text-white shadow-sm',
-                                    '現場確認済み 対応不可': 'bg-purple-600 text-white shadow-sm',
-                                    '現場不明 差戻し': 'bg-green-700 text-white shadow-sm',
-                                    '終了': 'bg-gray-900 text-white shadow-sm',
-                                };
-                                const dateStr = (() => {
-                                    try {
-                                        let d = report?.reportDate ? new Date(report.reportDate) : (item.created_at ? new Date(item.created_at) : null);
-                                        return (d && !isNaN(d.getTime())) ? d.toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '日時不明';
-                                    } catch (e) { return '日時不明'; }
-                                })();
-
-                                return (
-                                    <div key={item.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transition-all active:scale-[0.99] hover:border-blue-100">
-                                        {/* Status & Date Header (Restored but Larger) */}
-                                        <div className="flex justify-between items-center px-4 py-2 bg-gray-50/80 border-b border-gray-100">
-                                            <span className={`px-3 py-1 rounded-md text-xs font-black shadow-sm ${statusColors[report?.status] || 'bg-gray-200 text-gray-700'}`}>
-                                                {report?.status}
-                                            </span>
-                                            <div className="flex flex-col items-end gap-0.5">
-                                                {report?.managementId && (
-                                                    <div className="text-[10px] font-mono font-black text-gray-500 bg-gray-100/80 px-1.5 py-0.5 rounded border border-gray-200">
-                                                        No.{report.managementId}
-                                                    </div>
-                                                )}
-                                                <div className="flex items-center text-gray-900 text-sm font-black gap-1.5">
-                                                    <Clock size={14} className="text-gray-400" /> {dateStr}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="p-4 flex gap-4">
-                                            {/* Photo (Left) - Restored size */}
-                                            <div className="shrink-0">
-                                                {report?.photos?.[0] ? (
-                                                    <RemoteImage
-                                                        src={report.photos[0]}
-                                                        alt="現場写真"
-                                                        className="w-24 h-28 object-cover rounded-2xl border border-gray-100 shadow-sm cursor-zoom-in"
-                                                        onClick={() => setSelectedImage(report.photos[0])}
-                                                    />
-                                                ) : (
-                                                    <div className="w-24 h-28 bg-gray-50 rounded-2xl border border-dashed border-gray-100 flex flex-col items-center justify-center text-gray-300">
-                                                        <ImageIcon size={28} />
-                                                        <span className="text-[10px] font-bold mt-1 uppercase">No Photo</span>
-                                                    </div>
-                                                )}
-                                            </div>
-
-                                            {/* Content (Right) - Larger Corp & Category */}
-                                            <div className="flex-1 min-w-0 flex flex-col justify-between pt-1">
-                                                <div>
-                                                    <div className="text-sm font-black text-blue-700 mb-1 flex items-center gap-1">
-                                                        <MapPin size={14} /> {report?.corp}
-                                                    </div>
-                                                    <h2 className="text-xl font-black text-gray-900 leading-tight mb-2">
-                                                        {report?.category}
-                                                    </h2>
-                                                    {report?.memo && (
-                                                        <p className="text-sm text-gray-600 font-bold leading-relaxed whitespace-pre-wrap">
-                                                            {report.memo}
-                                                        </p>
-                                                    )}
-                                                </div>
-
-                                                <div className="flex items-center justify-between mt-4">
-                                                    <div className="flex gap-2">
-                                                        {item.source === 'local' && (
-                                                            <button 
-                                                                onClick={() => handleDelete(item.id)} 
-                                                                className="w-10 h-10 bg-red-50 text-red-600 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all border border-red-100 shadow-sm"
-                                                                title="削除"
-                                                            >
-                                                                <Trash2 size={20} strokeWidth={2.5} />
-                                                            </button>
-                                                        )}
-                                                        <Link 
-                                                            to="/report" 
-                                                            state={{ reportData: { ...item.data, id: item.id } }} 
-                                                            className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all border border-blue-100 shadow-sm"
-                                                            title="更新"
-                                                        >
-                                                            <Edit size={20} strokeWidth={2.5} />
-                                                        </Link>
-                                                        {report?.location && (
-                                                            <a 
-                                                                href={`https://www.google.com/maps/search/?api=1&query=${report.location.lat},${report.location.lng}`} 
-                                                                target="_blank" 
-                                                                rel="noreferrer" 
-                                                                className="w-10 h-10 bg-green-50 text-green-700 rounded-xl flex items-center justify-center hover:bg-green-700 hover:text-white transition-all border border-green-100 shadow-sm"
-                                                                title="地図"
-                                                            >
-                                                                <MapPin size={20} strokeWidth={2.5} />
-                                                            </a>
-                                                        )}
-                                                    </div>
-                                                    <ChevronRight size={22} className="text-gray-300" />
-                                                </div>
-                                            </div>
-                                        </div>
+            <main className={isDashboardMode ? 'flex-1 min-h-0 flex overflow-hidden p-0' : isDesktop ? 'px-6 py-4 print:p-0 flex-1' : 'px-4 pt-4 print:p-0'}>
+                {isDashboardMode ? (
+                    <div ref={splitContainerRef} className="flex w-full h-full overflow-hidden relative bg-gray-100">
+                        {/* 左側：タイムラインパネル */}
+                        {isTimelineOpen && (
+                            <section
+                                style={{ width: `${timelineWidth}%` }}
+                                className="h-full flex flex-col bg-gray-50 border-r border-gray-200 shrink-0 min-w-[260px]"
+                            >
+                                <div className="px-4 py-2.5 bg-white border-b border-gray-200 flex items-center justify-between shrink-0">
+                                    <div className="flex items-center gap-2">
+                                        <List size={16} className="text-blue-600" />
+                                        <span className="text-sm font-black text-gray-800">タイムライン（{reports.length}件）</span>
                                     </div>
-                                );
-                            })}
-                        </div>
-                    )
+                                    <button
+                                        onClick={() => setIsTimelineOpen(false)}
+                                        className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold flex items-center gap-1 transition-colors"
+                                        title="タイムラインを閉じて地図を全画面表示"
+                                    >
+                                        <PanelLeftClose size={15} /> 閉じる
+                                    </button>
+                                </div>
+                                <div className="flex-1 overflow-y-auto p-3">
+                                    {renderTimelineCards()}
+                                </div>
+                            </section>
+                        )}
+
+                        {/* 中央：マウスドラッグで幅調整可能な境界線スプリッター */}
+                        {isTimelineOpen && (
+                            <div
+                                onPointerDown={handleResizeStart}
+                                className="w-3 h-full bg-gray-200 hover:bg-blue-400 active:bg-blue-600 cursor-col-resize relative flex items-center justify-center shrink-0 transition-colors select-none z-20 group"
+                                title="左右にドラッグして幅を調整"
+                            >
+                                <button
+                                    type="button"
+                                    onPointerDown={(e) => e.stopPropagation()}
+                                    onClick={() => setIsTimelineOpen(false)}
+                                    className="absolute top-6 -right-3.5 w-7 h-7 rounded-full bg-white border border-gray-300 shadow-md flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-400 transition-colors z-30"
+                                    title="タイムラインを閉じる"
+                                >
+                                    <ChevronLeft size={16} />
+                                </button>
+                                <GripVertical size={14} className="text-gray-500 group-hover:text-white pointer-events-none" />
+                            </div>
+                        )}
+
+                        {/* 右側：ワイド地図エリア */}
+                        <section className={`flex-1 h-full relative min-w-0 ${isResizing ? 'pointer-events-none' : ''}`}>
+                            {!isTimelineOpen && (
+                                <button
+                                    type="button"
+                                    onClick={() => setIsTimelineOpen(true)}
+                                    className="absolute top-3 left-14 z-[500] bg-white hover:bg-blue-50 text-gray-900 border border-gray-300 shadow-lg px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all"
+                                >
+                                    <PanelLeftOpen size={16} className="text-blue-600" />
+                                    タイムラインを開く（{reports.length}件）
+                                </button>
+                            )}
+                            <div className="h-full w-full relative z-0">
+                                {renderMapView()}
+                            </div>
+                        </section>
+                    </div>
+                ) : viewMode === 'list' ? (
+                    renderTimelineCards()
                 ) : viewMode === 'map' ? (
                     <div className="h-[calc(100vh-200px)] w-full rounded-3xl overflow-hidden shadow-2xl border-4 border-white relative z-0">
-                        <MapContainer center={mapCenter} zoom={13} style={{ height: '100%', width: '100%' }}>
-                            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
-                            <CurrentLocationLayer hasReports={hasLocationReports} />
-                            {reports.map((item) => {
-                                const report = item.data;
-                                if (!report?.location?.lat || !report?.location?.lng) return null;
-                                return (
-                                    <Marker key={item.id} position={[Number(report.location.lat), Number(report.location.lng)]} icon={createStatusIcon(report.status)}>
-                                        <Popup>
-                                            <div className="p-1 min-w-[180px]">
-                                                <div className="text-[10px] font-black text-blue-600">{report.corp}</div>
-                                                <div className="font-bold text-gray-900 mb-1">{report.category}</div>
-                                                {report.photos?.[0] && <RemoteImage src={report.photos[0]} className="w-full h-20 object-cover rounded-lg mb-2 shadow-sm" />}
-                                                <div className="text-xs font-bold text-gray-600 mb-2">{report.status}</div>
-                                                <Link to="/report" state={{ reportData: { ...item.data, id: item.id } }} className="text-blue-600 text-xs font-bold underline">詳細を確認</Link>
-                                            </div>
-                                        </Popup>
-                                    </Marker>
-                                );
-                            })}
-                        </MapContainer>
+                        {renderMapView()}
                     </div>
                 ) : viewMode === 'table' ? (
                     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto print:border-none print:shadow-none print:p-0 p-1 mb-10">
@@ -560,12 +820,14 @@ export default function ReportHistory() {
                                                     ? <img
                                                         src={report.photos[0]}
                                                         alt="現場写真"
+                                                        onClick={() => setSelectedImage(report.photos[0])}
+                                                        className="cursor-zoom-in"
                                                         style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '4px', display: 'block' }}
                                                         onError={(e) => { e.target.style.display = 'none'; }}
                                                       />
                                                     : <span className="text-gray-300 text-xs">-</span>}
                                             </td>
-                                            <td className="py-2 px-3 text-xs print:text-[10px] font-medium text-gray-600 max-w-[220px] overflow-hidden text-ellipsis whitespace-nowrap print:whitespace-normal print:max-w-none print:w-auto print:overflow-visible print:break-words">
+                                            <td className="py-2 px-3 text-xs print:text-[10px] font-medium text-gray-600 max-w-[220px] lg:max-w-md overflow-hidden text-ellipsis whitespace-nowrap lg:whitespace-normal print:whitespace-normal print:max-w-none print:w-auto print:overflow-visible print:break-words">
                                                 {report?.memo || ''}
                                             </td>
                                         </tr>
@@ -574,26 +836,34 @@ export default function ReportHistory() {
                             </tbody>
                         </table>
                     </div>
-                ) : <div className="bg-white rounded-3xl p-2 shadow-sm"><LiveView /></div>}
+                ) : (
+                    <div className={`bg-white rounded-3xl p-2 sm:p-4 shadow-sm ${isDesktop ? 'max-w-7xl mx-auto' : ''}`}>
+                        <LiveView />
+                    </div>
+                )}
             </main>
 
-            {/* FAB */}
-            <Link to="/report" className="fixed bottom-28 right-6 z-[200]">
-                <button className="bg-red-600 hover:bg-red-700 text-white rounded-2xl w-16 h-16 flex items-center justify-center shadow-2xl transition-transform active:scale-90 ring-4 ring-white">
-                    <Plus size={36} strokeWidth={3} />
-                </button>
-            </Link>
+            {/* FAB (スマホ表示のみ) */}
+            {!isDesktop && (
+                <Link to="/report" className="fixed bottom-28 right-6 z-[200]">
+                    <button className="bg-red-600 hover:bg-red-700 text-white rounded-2xl w-16 h-16 flex items-center justify-center shadow-2xl transition-transform active:scale-90 ring-4 ring-white">
+                        <Plus size={36} strokeWidth={3} />
+                    </button>
+                </Link>
+            )}
 
-            {/* Bottom Menu Label */}
-            <footer className="fixed bottom-0 left-0 right-0 h-20 bg-white border-t border-gray-100 flex items-center justify-center z-[150]">
-                <div className="flex flex-col items-center">
-                    <div className="w-10 h-1bg-gray-100 rounded-full mb-3"></div>
-                    <div className="flex flex-col items-center text-blue-600 font-black">
-                        <List size={26} />
-                        <span className="text-xs mt-1 tracking-tighter">タイムラインを表示中</span>
+            {/* Bottom Menu Label (スマホ表示のみ) */}
+            {!isDesktop && (
+                <footer className="fixed bottom-0 left-0 right-0 h-20 bg-white border-t border-gray-100 flex items-center justify-center z-[150]">
+                    <div className="flex flex-col items-center">
+                        <div className="w-10 h-1bg-gray-100 rounded-full mb-3"></div>
+                        <div className="flex flex-col items-center text-blue-600 font-black">
+                            <List size={26} />
+                            <span className="text-xs mt-1 tracking-tighter">タイムラインを表示中</span>
+                        </div>
                     </div>
-                </div>
-            </footer>
+                </footer>
+            )}
 
             {/* Fullscreen Image Overlay */}
             {selectedImage && (
@@ -607,28 +877,45 @@ export default function ReportHistory() {
                 </div>
             )}
             {/* Footer with Version Indicator */}
-            <footer className="mt-8 mb-24 py-8 border-t border-gray-100 flex flex-col items-center gap-2 px-4">
-                <div className="flex items-center gap-2 text-gray-900">
-                    <div className="w-6 h-px bg-gray-300"></div>
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em]">Fire Corps Report System</span>
-                    <div className="w-6 h-px bg-gray-300"></div>
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="bg-gray-100 px-3 py-1 rounded-full border border-gray-300 shadow-inner">
-                        <span className="text-[10px] text-gray-900 font-black tracking-widest">SYSTEM VERSION: V3.0.0</span>
+            {isDashboardMode ? (
+                <footer className="py-2 px-6 border-t border-gray-200 bg-white flex items-center justify-between text-[11px] shrink-0">
+                    <div className="flex items-center gap-3">
+                        <span className="font-black text-gray-900 tracking-widest">SYSTEM VERSION: V3.0.0</span>
+                        <button
+                            onClick={() => setShowPolicy(true)}
+                            className="text-blue-600 font-bold hover:underline"
+                        >
+                            システム運用ポリシー
+                        </button>
                     </div>
-                    <button 
-                        onClick={() => setShowPolicy(true)} 
-                        className="text-[10px] text-blue-500 font-bold hover:underline mt-1.5"
-                    >
-                        システム運用ポリシー
-                    </button>
-                </div>
-                <div className="text-[9px] text-gray-900 font-bold text-center max-w-[320px] leading-relaxed mt-2">
-                    Copyright &copy; 2026 大村市消防団 田中哲也. All rights reserved.<br />
-                    本アプリに関する一切の権利（著作権を含む）は、開発者（大村市消防団 田中哲也）に帰属します。無断での複製、転載、再配布を禁じます。
-                </div>
-            </footer>
+                    <div className="text-[10px] text-gray-700 font-bold">
+                        Copyright &copy; 2026 大村市消防団 田中哲也. All rights reserved.
+                    </div>
+                </footer>
+            ) : (
+                <footer className={`mt-8 ${isDesktop ? 'mb-8' : 'mb-24'} py-8 border-t border-gray-100 flex flex-col items-center gap-2 px-4`}>
+                    <div className="flex items-center gap-2 text-gray-900">
+                        <div className="w-6 h-px bg-gray-300"></div>
+                        <span className="text-[10px] font-black uppercase tracking-[0.2em]">Fire Corps Report System</span>
+                        <div className="w-6 h-px bg-gray-300"></div>
+                    </div>
+                    <div className="flex flex-col items-center">
+                        <div className="bg-gray-100 px-3 py-1 rounded-full border border-gray-300 shadow-inner">
+                            <span className="text-[10px] text-gray-900 font-black tracking-widest">SYSTEM VERSION: V3.0.0</span>
+                        </div>
+                        <button 
+                            onClick={() => setShowPolicy(true)} 
+                            className="text-[10px] text-blue-500 font-bold hover:underline mt-1.5"
+                        >
+                            システム運用ポリシー
+                        </button>
+                    </div>
+                    <div className="text-[9px] text-gray-900 font-bold text-center max-w-[320px] leading-relaxed mt-2">
+                        Copyright &copy; 2026 大村市消防団 田中哲也. All rights reserved.<br />
+                        本アプリに関する一切の権利（著作権を含む）は、開発者（大村市消防団 田中哲也）に帰属します。無断での複製、転載、再配布を禁じます。
+                    </div>
+                </footer>
+            )}
 
             {/* Security Policy Modal */}
             {showPolicy && (
