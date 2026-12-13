@@ -13,6 +13,7 @@ import { getMyDeviceId } from '../lib/notifications';
 import { db_fs, storage } from '../lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import AppHeader from '../components/AppHeader';
 
 // Fix for default marker icon in React Leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -58,11 +59,23 @@ function LocationMarker({ position, setPosition, isEditMode }) {
 // Pre-confirm View Component
 const ConfirmView = ({ data, onBack, onSend }) => {
     return (
-        <div className="max-w-md md:max-w-3xl mx-auto space-y-6 pb-24 bg-gray-50 min-h-screen p-4 md:p-6">
-            <header className="border-b border-gray-200 pb-2 mb-4">
-                <h1 className="text-xl font-bold text-gray-800">報告内容確認</h1>
-                <p className="text-sm text-gray-500">以下の内容で報告しますか？</p>
-            </header>
+        <div className="min-h-screen bg-gray-50 pb-24">
+            <AppHeader
+                rightContent={
+                    <button
+                        type="button"
+                        onClick={onBack}
+                        className="bg-black/30 hover:bg-black/45 border border-white/20 text-white px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                    >
+                        入力へ戻る
+                    </button>
+                }
+            />
+            <div className="max-w-md md:max-w-3xl mx-auto space-y-6 p-4 md:p-6">
+                <div className="border-b border-gray-200 pb-2 mb-4">
+                    <h2 className="text-xl font-bold text-gray-800">報告内容確認</h2>
+                    <p className="text-sm text-gray-500">以下の内容で報告しますか？</p>
+                </div>
 
             <div className="bg-white p-4 rounded-lg shadow-sm space-y-4">
                 <div className="border-b pb-2">
@@ -117,6 +130,7 @@ const ConfirmView = ({ data, onBack, onSend }) => {
                     <Button className="flex-1 text-lg h-14" variant="secondary" onClick={onBack}>修正する</Button>
                     <Button className="flex-1 text-lg h-14 bg-red-600 hover:bg-red-700" onClick={onSend}>送信する</Button>
                 </div>
+            </div>
             </div>
         </div>
     )
@@ -511,22 +525,24 @@ export default function ReportForm() {
     }
 
     return (
-        <div className="max-w-md md:max-w-5xl mx-auto p-4 md:p-6 space-y-6 pb-24 bg-gray-50 min-h-screen">
-            <header className="border-b border-gray-200 pb-3 mb-4">
-                <div className="flex justify-between items-center">
-                    <div>
-                        <h1 className="text-xl font-black text-gray-800 leading-none">災害状況入力</h1>
-                    </div>
-                    <Link to="/">
-                        <Button variant="outline" size="sm" className="text-blue-600 gap-1 h-9 px-3 bg-blue-50 border-blue-100 hover:bg-blue-100 font-bold shadow-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.007 12.75H3.75v-.008h.007v.008zm0-6.75H3.75v-.008h.007v.008z" />
-                            </svg>
-                            履歴
-                        </Button>
+        <div className="min-h-screen bg-gray-50 pb-24">
+            <AppHeader
+                rightContent={
+                    <Link
+                        to="/"
+                        className="bg-black/30 hover:bg-black/45 border border-white/20 text-white px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.007 12.75H3.75v-.008h.007v.008zm0-6.75H3.75v-.008h.007v.008z" />
+                        </svg>
+                        履歴
                     </Link>
+                }
+            />
+            <div className="max-w-md md:max-w-5xl mx-auto p-4 md:p-6 space-y-6">
+                <div className="border-b border-gray-200 pb-3 mb-4">
+                    <h2 className="text-xl font-black text-gray-800 leading-none">災害状況入力</h2>
                 </div>
-            </header>
 
             <form onSubmit={handleSubmit(onConfirm)} className="space-y-6">
                 {/* Date Input Removed - Auto set on send */}
@@ -856,6 +872,7 @@ export default function ReportForm() {
                     </div>
                 </footer>
             </form>
+            </div>
 
             {/* Security Policy Modal */}
             {showPolicy && (

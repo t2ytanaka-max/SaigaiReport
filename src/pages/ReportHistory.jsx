@@ -9,6 +9,7 @@ import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 're
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import LiveView from '../components/LiveView';
+import AppHeader from '../components/AppHeader';
 
 // Fix for default marker icon in React Leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -610,80 +611,67 @@ export default function ReportHistory() {
         <div className={`mx-auto bg-gray-50 print:bg-white print:max-w-none print:w-full print:h-auto print:overflow-visible print:pb-0 relative font-sans ${isDashboardMode ? 'w-full h-screen overflow-hidden flex flex-col' : isDesktop ? 'w-full min-h-screen flex flex-col pb-6' : 'max-w-md min-h-screen pb-24'}`}>
             {/* Header */}
             {isDesktop ? (
-                <header className="sticky top-0 bg-white/95 backdrop-blur-md z-[100] border-b border-gray-200 px-4 lg:px-6 py-3 shadow-sm shrink-0">
-                    <div className="flex items-center justify-between gap-2 lg:gap-4">
-                        <div className="flex items-center gap-2 lg:gap-3">
-                            <div className="w-9 h-9 bg-red-600 rounded-xl flex items-center justify-center text-white shadow-md shrink-0">
-                                <Bell size={20} className="animate-pulse" />
-                            </div>
-                            <div className="flex items-center gap-2.5">
-                                <h1 className="text-base lg:text-xl font-black tracking-tight text-gray-900 leading-none whitespace-nowrap">リアルタイム災害情報</h1>
-                                <span className="hidden lg:inline-block px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-black whitespace-nowrap">本部PC表示</span>
-                            </div>
-                        </div>
-
-                        {/* PC Navigation Tabs */}
-                        <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                <AppHeader
+                    badge={
+                        <span className="hidden xl:inline-block px-2 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-black text-white whitespace-nowrap">
+                            本部PC表示
+                        </span>
+                    }
+                    centerContent={
+                        <div className="flex bg-black/25 p-1 rounded-xl border border-white/15">
                             <button
                                 onClick={() => setViewMode('list')}
-                                className={`px-3 lg:px-4 py-2 text-xs lg:text-sm font-black rounded-lg flex items-center gap-1.5 lg:gap-2 transition-all whitespace-nowrap ${viewMode === 'list' || viewMode === 'map' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                                className={`px-3 lg:px-4 py-1.5 text-xs lg:text-sm font-black rounded-lg flex items-center gap-1.5 lg:gap-2 transition-all whitespace-nowrap ${viewMode === 'list' || viewMode === 'map' ? 'bg-white text-orange-800 shadow-sm' : 'text-white/85 hover:text-white hover:bg-white/10'}`}
                             >
                                 <LayoutDashboard size={16} /> 本部画面（地図＋一覧）
                             </button>
                             <button
                                 onClick={() => setViewMode('live')}
-                                className={`px-3 lg:px-4 py-2 text-xs lg:text-sm font-black rounded-lg flex items-center gap-1.5 lg:gap-2 transition-all whitespace-nowrap ${viewMode === 'live' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                                className={`px-3 lg:px-4 py-1.5 text-xs lg:text-sm font-black rounded-lg flex items-center gap-1.5 lg:gap-2 transition-all whitespace-nowrap ${viewMode === 'live' ? 'bg-white text-orange-800 shadow-sm' : 'text-white/85 hover:text-white hover:bg-white/10'}`}
                             >
                                 <Video size={16} /> LIVE配信
                             </button>
                             <button
                                 onClick={() => setViewMode('table')}
-                                className={`px-3 lg:px-4 py-2 text-xs lg:text-sm font-black rounded-lg flex items-center gap-1.5 lg:gap-2 transition-all whitespace-nowrap ${viewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                                className={`px-3 lg:px-4 py-1.5 text-xs lg:text-sm font-black rounded-lg flex items-center gap-1.5 lg:gap-2 transition-all whitespace-nowrap ${viewMode === 'table' ? 'bg-white text-orange-800 shadow-sm' : 'text-white/85 hover:text-white hover:bg-white/10'}`}
                             >
                                 <TableProperties size={16} /> 一覧表
                             </button>
                         </div>
-
+                    }
+                    rightContent={
                         <Link to="/report" className="shrink-0">
-                            <Button className="bg-red-600 hover:bg-red-700 text-white font-black px-3 lg:px-4 h-10 text-xs lg:text-sm rounded-xl shadow-md flex items-center gap-1.5 whitespace-nowrap">
+                            <Button className="bg-white hover:bg-orange-50 text-orange-800 font-black px-3 lg:px-4 h-9 text-xs lg:text-sm rounded-xl shadow-md flex items-center gap-1.5 whitespace-nowrap">
                                 <Plus size={18} strokeWidth={3} /> 新規報告
                             </Button>
                         </Link>
-                    </div>
-                    {status === 'loading' && <div className="absolute bottom-0 left-0 h-0.5 bg-blue-600 animate-progress w-full"></div>}
-                </header>
+                    }
+                    isLoading={status === 'loading'}
+                />
             ) : (
-                <header className="sticky top-0 bg-white/90 backdrop-blur-md z-[100] border-b border-gray-100 p-4 shadow-sm">
-                    <div className="flex justify-between items-center mb-3">
-                        <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center text-white shadow-lg">
-                                <Bell size={18} className="animate-pulse" />
-                            </div>
-                            <div>
-                                <h1 className="text-xl font-black tracking-tighter text-gray-900 leading-none">リアルタイム災害情報</h1>
+                <AppHeader
+                    isLoading={status === 'loading'}
+                    bottomContent={
+                        <div className="bg-white/95 backdrop-blur-md border-b border-gray-200 px-3 py-2">
+                            <div className="flex bg-gray-100/90 p-1 rounded-xl">
+                                {[
+                                    { id: 'list', icon: List, label: 'タイムライン' },
+                                    { id: 'map', icon: MapIcon, label: '地図表示' },
+                                    { id: 'live', icon: Video, label: 'LIVE配信' },
+                                    { id: 'table', icon: TableProperties, label: '一覧表' }
+                                ].map((tab) => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => setViewMode(tab.id)}
+                                        className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg flex items-center justify-center gap-1 transition-all ${viewMode === tab.id ? 'bg-white text-orange-700 shadow-sm font-black' : 'text-gray-500 hover:text-gray-700'}`}
+                                    >
+                                        <tab.icon size={15} /> {tab.label}
+                                    </button>
+                                ))}
                             </div>
                         </div>
-                    </div>
-
-                    {/* Status Tabs */}
-                    <div className="flex bg-gray-100/80 p-1 rounded-xl">
-                        {[
-                            { id: 'list', icon: List, label: 'タイムライン' },
-                            { id: 'map', icon: MapIcon, label: '地図表示' },
-                            { id: 'live', icon: Video, label: 'LIVE配信' },
-                            { id: 'table', icon: TableProperties, label: '一覧表' }
-                        ].map((tab) => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setViewMode(tab.id)}
-                                className={`flex-1 py-2.5 text-sm font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all ${viewMode === tab.id ? 'bg-white text-blue-600 shadow-md transform scale-[1.02]' : 'text-gray-500 hover:text-gray-700'}`}
-                            >
-                                <tab.icon size={16} /> {tab.label}
-                            </button>
-                        ))}
-                    </div>
-                    {status === 'loading' && <div className="absolute bottom-0 left-0 h-0.5 bg-blue-600 animate-progress w-full"></div>}
-                </header>
+                    }
+                />
             )}
 
             {/* Main Content */}
