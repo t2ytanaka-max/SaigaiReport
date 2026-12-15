@@ -3,27 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live大村市消防団 - ご利用ガイド</title>
-    
+    <title>大村市消防団 公式アプリ 操作説明書（4アプリ統合ガイド）</title>
+    <meta name="description" content="大村市消防団公式DXアプリ（Live・FireNavi・Search・Link）の初心者向け操作説明書・導入ガイド。災害種別や現場状況に応じた使い分けと操作手順をわかりやすく案内します。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="大村市消防団 公式アプリ 操作説明書（4アプリ統合ガイド）" />
+    <meta property="og:description" content="Live・FireNavi・Search・Link の4つの消防団DXアプリの使い方を1ページでわかりやすく解説しています。" />
+    <meta property="og:url" content="https://saigaireport.pages.dev/guide.html" />
+    <meta property="og:image" content="https://saigaireport.pages.dev/pwa-512x512.png" />
+
     <!-- Google Fonts: Inter & Noto Sans JP -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-    
+
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
         :root {
-            --primary: #f97316; /* 消防オレンジ */
-            --primary-dark: #ea580c;
-            --secondary: #0f172a; /* ディープネイビー */
+            --primary: #ea580c;
+            --primary-dark: #c2410c;
+            --secondary: #0f172a;
             --secondary-light: #1e293b;
-            --accent: #ef4444; /* レッド */
-            --bg-light: #f8fafc;
-            --card-bg: rgba(255, 255, 255, 0.9);
+            --accent: #dc2626;
+            --bg-light: #f1f5f9;
+            --card-bg: #ffffff;
             --text-dark: #0f172a;
-            --text-muted: #64748b;
+            --text-muted: #475569;
+            --border-color: #e2e8f0;
         }
 
         * {
@@ -32,118 +39,952 @@
             padding: 0;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             font-family: 'Inter', 'Noto Sans JP', sans-serif;
             background-color: var(--bg-light);
             color: var(--text-dark);
-            line-height: 1.6;
+            line-height: 1.65;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ヘッダー */
-        header {
-            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%);
+        /* 総合トップヘッダー */
+        .hero-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #334155 100%);
             color: white;
-            padding: 2.5rem 1rem;
+            padding: 2.25rem 1rem 2rem;
             text-align: center;
             position: relative;
             overflow: hidden;
             border-bottom: 5px solid var(--primary);
         }
 
-        header::before {
+        .hero-header::before {
             content: '';
             position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 60%);
+            inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.22) 0%, transparent 65%);
             pointer-events: none;
         }
 
-        .logo-container {
-            width: 90px;
-            height: 90px;
-            background: white;
-            border-radius: 50%;
-            margin: 0 auto 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            border: 3px solid var(--primary);
-            overflow: hidden;
+        .hero-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
         }
 
-        .logo-container img {
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fed7aa;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .hero-icons-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-icon-tile {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: white;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease;
+        }
+
+        .hero-icon-tile:hover {
+            transform: translateY(-3px);
+        }
+
+        .hero-icon-tile img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            display: block;
         }
 
-        header h1 {
-            font-size: 2rem;
+        .hero-header h1 {
+            font-size: clamp(1.45rem, 4vw, 2.2rem);
             font-weight: 900;
-            letter-spacing: -0.05em;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(to right, #ffffff, #fed7aa);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.45rem;
+            color: #ffffff;
         }
 
-        header p {
-            font-size: 1rem;
-            color: #94a3b8;
+        .hero-subtitle {
+            font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+            color: #cbd5e1;
             font-weight: 700;
+            margin-bottom: 1.25rem;
         }
 
-        /* コンテナ */
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 2rem 1rem;
-        }
-
-        /* セクション共通 */
-        section {
-            background: var(--card-bg);
-            border-radius: 24px;
-            padding: 2rem;
-            margin-bottom: 2.5rem;
-            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            backdrop-filter: blur(10px);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        section:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.08);
-        }
-
-        h2 {
-            font-size: 1.5rem;
+        .line-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #16a34a;
+            color: white;
+            text-decoration: none;
             font-weight: 900;
-            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            padding: 0.6rem 1.15rem;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .line-banner:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+
+        /* 上部固定クイックナビゲーション */
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+
+        .sticky-nav-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 0.6rem 0.75rem;
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.45rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .sticky-nav-inner::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-pill {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.45rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-decoration: none;
             color: var(--secondary);
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .nav-pill:hover {
+            background: #e2e8f0;
+        }
+
+        .nav-pill.live { color: #c2410c; background: #fff7ed; border-color: #fed7aa; }
+        .nav-pill.firenavi { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+        .nav-pill.search { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+        .nav-pill.link { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+
+        /* メインコンテナ */
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        section.panel {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.07);
+            border: 1px solid var(--border-color);
+            scroll-margin-top: 68px;
+        }
+
+        @media (max-width: 640px) {
+            section.panel {
+                padding: 1.25rem;
+                border-radius: 18px;
+            }
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding-bottom: 0.6rem;
+            margin-bottom: 1.15rem;
             border-bottom: 3px solid var(--primary);
-            padding-bottom: 0.5rem;
             width: fit-content;
         }
 
-        h2 i {
+        .section-title i {
             color: var(--primary);
         }
 
-        /* タブ切り替え（導入方法） */
+        /* 運用原則ボックス */
+        .principle-box {
+            background: #fff7ed;
+            border: 2px solid #fdba74;
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+        }
+
+        .principle-box i {
+            color: #c2410c;
+            flex-shrink: 0;
+            margin-top: 0.15rem;
+        }
+
+        .principle-box p {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #7c2d12;
+        }
+
+        /* 4アプリ早わかりグリッド（2x2） */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .overview-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .overview-card {
+            --app-accent: #ea580c;
+            --app-soft-bg: #fff7ed;
+            --app-border: #fed7aa;
+            background: #ffffff;
+            border: 2px solid var(--app-border);
+            border-radius: 18px;
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.9rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
+        }
+
+        .overview-card.theme-live { --app-accent: #c2410c; --app-soft-bg: #fff7ed; --app-border: #fed7aa; }
+        .overview-card.theme-firenavi { --app-accent: #b91c1c; --app-soft-bg: #fef2f2; --app-border: #fecaca; }
+        .overview-card.theme-search { --app-accent: #1d4ed8; --app-soft-bg: #eff6ff; --app-border: #bfdbfe; }
+        .overview-card.theme-link { --app-accent: #047857; --app-soft-bg: #ecfdf5; --app-border: #a7f3d0; }
+
+        .overview-card-head {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .overview-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid var(--app-border);
+            flex-shrink: 0;
+            background: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .overview-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .overview-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: var(--app-accent);
+            background: var(--app-soft-bg);
+            padding: 0.15rem 0.55rem;
+            border-radius: 9999px;
+            margin-bottom: 0.25rem;
+        }
+
+        .overview-card h3 {
+            font-size: 1.12rem;
+            font-weight: 900;
+            color: var(--secondary);
+            line-height: 1.25;
+        }
+
+        .overview-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .overview-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-overview {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+
+        .btn-overview:hover {
+            opacity: 0.92;
+        }
+
+        .btn-overview.primary {
+            background: var(--app-accent);
+            color: white;
+        }
+
+        .btn-overview.outline {
+            background: var(--app-soft-bg);
+            color: var(--app-accent);
+            border: 1px solid var(--app-border);
+        }
+
+        /* アプリ別説明書切り替えバー */
+        .app-switcher {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            background: #f1f5f9;
+            padding: 0.45rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .app-tab-btn {
+            flex: 1 1 130px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.65rem 0.75rem;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .app-tab-btn img {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .app-tab-btn.active {
+            background: white;
+            color: var(--secondary);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        .app-tab-btn.active[data-app="live"] { border-color: #c2410c; color: #c2410c; }
+        .app-tab-btn.active[data-app="firenavi"] { border-color: #b91c1c; color: #b91c1c; }
+        .app-tab-btn.active[data-app="search"] { border-color: #1d4ed8; color: #1d4ed8; }
+        .app-tab-btn.active[data-app="link"] { border-color: #047857; color: #047857; }
+        .app-tab-btn.active[data-app="all"] { border-color: #0f172a; color: #0f172a; }
+
+        /* =========================================================
+           4アプリ完全統一レイアウトカード
+        ========================================================= */
+        .app-guide-card {
+            --app-grad-from: #c2410c;
+            --app-grad-to: #9a3412;
+            --app-accent: #c2410c;
+            --app-soft-bg: #fff7ed;
+            --app-border: #fed7aa;
+
+            display: none;
+            background: #ffffff;
+            border: 2px solid var(--app-border);
+            border-radius: 22px;
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.12);
+            animation: fadeIn 0.3s ease;
+            scroll-margin-top: 72px;
+        }
+
+        .app-guide-card.active {
+            display: block;
+        }
+
+        .app-guide-card.theme-live {
+            --app-grad-from: #c2410c;
+            --app-grad-to: #9a3412;
+            --app-accent: #c2410c;
+            --app-soft-bg: #fff7ed;
+            --app-border: #fed7aa;
+        }
+
+        .app-guide-card.theme-firenavi {
+            --app-grad-from: #b91c1c;
+            --app-grad-to: #7f1d1d;
+            --app-accent: #b91c1c;
+            --app-soft-bg: #fef2f2;
+            --app-border: #fecaca;
+        }
+
+        .app-guide-card.theme-search {
+            --app-grad-from: #1d4ed8;
+            --app-grad-to: #1e3a8a;
+            --app-accent: #1d4ed8;
+            --app-soft-bg: #eff6ff;
+            --app-border: #bfdbfe;
+        }
+
+        .app-guide-card.theme-link {
+            --app-grad-from: #047857;
+            --app-grad-to: #065f46;
+            --app-accent: #047857;
+            --app-soft-bg: #ecfdf5;
+            --app-border: #a7f3d0;
+        }
+
+        /* A. 統一ブランドヘッダー帯（実アプリと完全一致） */
+        .unified-app-banner {
+            background: linear-gradient(to right, var(--app-grad-from), var(--app-grad-to));
+            padding: 0.9rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .unified-brand-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        .unified-brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: white;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+        }
+
+        .unified-brand-title {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .unified-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .unified-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 6px rgba(52, 211, 153, 0.85);
+        }
+
+        .unified-role-badge {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            white-space: nowrap;
+        }
+
+        .app-guide-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+        }
+
+        @media (max-width: 640px) {
+            .app-guide-body {
+                padding: 1.1rem;
+            }
+        }
+
+        /* B. 目的ボックス */
+        .purpose-box {
+            background: var(--app-soft-bg);
+            border-left: 5px solid var(--app-accent);
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
+        }
+
+        .purpose-label {
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: var(--app-accent);
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .purpose-text {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        /* C. URL＆アクセスバー */
+        .url-bar {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .url-text-group {
+            min-width: 0;
+            flex: 1 1 240px;
+        }
+
+        .url-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .url-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--secondary);
+            word-break: break-all;
+        }
+
+        .url-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.55rem 0.95rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-open {
+            background: var(--app-accent);
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+        }
+
+        .btn-open:hover {
+            opacity: 0.92;
+        }
+
+        .btn-copy {
+            background: #ffffff;
+            color: var(--secondary);
+            border-color: #cbd5e1;
+        }
+
+        .btn-copy:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-copy.copied {
+            background: #16a34a;
+            color: #ffffff;
+            border-color: #16a34a;
+        }
+
+        /* D. 3ステップ操作 ＋ スマホ画面イメージ図（統一2カラム） */
+        .guide-split {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        @media (min-width: 820px) {
+            .guide-split {
+                grid-template-columns: 1.25fr 0.95fr;
+            }
+        }
+
+        .steps-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .step-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 0.95rem;
+        }
+
+        .step-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--app-accent);
+            color: white;
+            font-size: 0.88rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        .step-row h4 {
+            font-size: 0.98rem;
+            font-weight: 900;
+            color: var(--secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .step-row p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* 統一スマホ画面モック */
+        .phone-mockup {
+            width: 270px;
+            margin: 0 auto;
+            background: #0f172a;
+            border-radius: 30px;
+            padding: 10px;
+            box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.35);
+            border: 3px solid #334155;
+        }
+
+        .phone-screen {
+            background: #f8fafc;
+            border-radius: 21px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 340px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .mock-header {
+            background: linear-gradient(to right, var(--app-grad-from), var(--app-grad-to));
+            padding: 0.55rem 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.35rem;
+        }
+
+        .mock-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .mock-header-left img {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            object-fit: cover;
+            background: white;
+        }
+
+        .mock-header-title {
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .mock-online {
+            background: rgba(0, 0, 0, 0.35);
+            color: white;
+            font-size: 0.52rem;
+            font-weight: 800;
+            padding: 0.12rem 0.35rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        .mock-online::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #34d399;
+        }
+
+        .mock-body {
+            flex: 1;
+            padding: 0.65rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.68rem;
+        }
+
+        .mock-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.55rem;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .mock-pill-row {
+            display: flex;
+            gap: 0.3rem;
+            flex-wrap: wrap;
+        }
+
+        .mock-pill {
+            font-size: 0.58rem;
+            font-weight: 800;
+            padding: 0.2rem 0.45rem;
+            border-radius: 9999px;
+            background: var(--app-soft-bg);
+            color: var(--app-accent);
+            border: 1px solid var(--app-border);
+        }
+
+        .mock-map-area {
+            background: #e2e8f0;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.4) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.4) 1px, transparent 1px);
+            background-size: 18px 18px;
+            border-radius: 10px;
+            height: 115px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+        }
+
+        .mock-footer-tabs {
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 0.45rem 0.4rem;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            text-align: center;
+            font-size: 0.52rem;
+            font-weight: 800;
+            gap: 0.2rem;
+        }
+
+        .mock-footer-tabs .active-tab {
+            color: #ffffff;
+        }
+
+        /* E. ポイント3箇条ボックス */
+        .points-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1rem 1.15rem;
+        }
+
+        .points-title {
+            font-size: 0.86rem;
+            font-weight: 900;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .points-title i {
+            color: var(--app-accent);
+        }
+
+        .points-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .points-list li {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding-left: 1.25rem;
+            position: relative;
+        }
+
+        .points-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--app-accent);
+            font-weight: 900;
+        }
+
+        /* ホーム画面追加（PWA導入手順） */
+        .copy-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .copy-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .copy-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.65rem 0.85rem;
+        }
+
+        .copy-item-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 0;
+        }
+
+        .copy-item-left img {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .copy-item-name {
+            font-size: 0.82rem;
+            font-weight: 900;
+            color: var(--secondary);
+            line-height: 1.2;
+        }
+
+        .copy-item-url {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            word-break: break-all;
+        }
+
         .tab-buttons {
             display: flex;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            gap: 0.65rem;
+            margin-bottom: 1.25rem;
             background: #f1f5f9;
             padding: 0.35rem;
             border-radius: 14px;
@@ -151,11 +992,11 @@
 
         .tab-btn {
             flex: 1;
-            padding: 0.8rem;
+            padding: 0.75rem;
             border: none;
             background: transparent;
-            font-size: 0.95rem;
-            font-weight: 700;
+            font-size: 0.92rem;
+            font-weight: 800;
             color: var(--text-muted);
             cursor: pointer;
             border-radius: 10px;
@@ -163,32 +1004,31 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
+            gap: 0.45rem;
         }
 
         .tab-btn.active {
             background: white;
             color: var(--secondary);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
         }
 
         .tab-content {
             display: none;
-            animation: fadeIn 0.4s ease;
+            animation: fadeIn 0.3s ease;
         }
 
         .tab-content.active {
             display: block;
         }
 
-        /* 導入ステップカード */
         .step-list {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 1.5rem;
+            gap: 1.25rem;
         }
 
-        @media(min-width: 768px) {
+        @media (min-width: 768px) {
             .step-list {
                 grid-template-columns: repeat(3, 1fr);
             }
@@ -197,391 +1037,63 @@
         .step-card {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            padding: 1.5rem;
+            border-radius: 16px;
+            padding: 1.4rem 1.15rem 1.15rem;
             text-align: center;
             position: relative;
+            margin-top: 0.5rem;
         }
 
         .step-num {
             position: absolute;
-            top: -15px;
+            top: -14px;
             left: 50%;
             transform: translateX(-50%);
             background: var(--primary);
             color: white;
             font-weight: 900;
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 10px rgba(249, 115, 22, 0.3);
             border: 2px solid white;
+            box-shadow: 0 4px 10px rgba(234, 88, 12, 0.3);
         }
 
         .step-icon-wrapper {
-            font-size: 2rem;
-            margin: 1rem 0;
+            margin: 0.6rem 0;
             color: var(--secondary);
             display: flex;
             justify-content: center;
         }
 
         .step-card h3 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
+            font-size: 1rem;
+            font-weight: 900;
+            margin-bottom: 0.4rem;
             color: var(--secondary);
         }
 
         .step-card p {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--text-muted);
             text-align: left;
+            font-weight: 500;
         }
 
-        /* アプリ使用マニュアルセクション */
-        .manual-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 3rem;
-        }
-
-        .manual-item {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 2rem;
-            align-items: center;
-        }
-
-        @media(min-width: 768px) {
-            .manual-item {
-                grid-template-columns: 1fr 1fr;
-            }
-            .manual-item.reverse {
-                direction: rtl;
-            }
-            .manual-item.reverse .manual-desc {
-                direction: ltr;
-            }
-        }
-
-        .manual-desc h3 {
-            font-size: 1.35rem;
-            font-weight: 900;
-            color: var(--secondary);
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .manual-desc p {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
-        }
-
-        .manual-desc ul {
-            list-style: none;
-        }
-
-        .manual-desc li {
-            position: relative;
-            padding-left: 1.5rem;
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
-            font-weight: 700;
-        }
-
-        .manual-desc li::before {
-            content: '✓';
-            position: absolute;
-            left: 0;
-            color: var(--primary);
-            font-weight: 900;
-        }
-
-        /* スマホモックアップUI */
-        .phone-mockup {
-            width: 100%;
-            max-width: 290px;
-            height: 540px;
-            background: #000;
-            border-radius: 36px;
-            margin: 0 auto;
-            border: 8px solid #333;
-            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            font-size: 0.8rem;
-        }
-
-        /* インナー画面 */
-        .screen {
-            flex: 1;
-            background: #f8fafc;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            position: relative;
-        }
-
-        /* 疑似アプリヘッダー */
-        .app-header {
-            background: var(--secondary);
-            color: white;
-            padding: 0.6rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-weight: 900;
-            font-size: 0.75rem;
-        }
-
-        .app-title {
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-
-        /* 報告画面モックアップ */
-        .form-mock {
-            padding: 0.8rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
-            overflow-y: auto;
-            flex: 1;
-        }
-
-        .mock-field {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 0.5rem;
-        }
-
-        .mock-label {
-            font-size: 0.65rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            margin-bottom: 0.2rem;
-        }
-
-        .mock-map-box {
-            height: 90px;
-            background: #cbd5e1;
-            border-radius: 8px;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-        }
-
-        .mock-map-pin {
-            position: absolute;
-            color: var(--accent);
-            animation: bounce 1s infinite alternate;
-        }
-
-        .mock-photo-box {
-            height: 100px;
-            border: 2px dashed #cbd5e1;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-            font-weight: 700;
-            background: #f8fafc;
-        }
-
-        .mock-btn {
-            background: var(--primary);
-            color: white;
-            text-align: center;
-            padding: 0.6rem;
-            border-radius: 8px;
-            font-weight: 900;
-            font-size: 0.75rem;
-            box-shadow: 0 4px 10px rgba(249,115,22,0.2);
-        }
-
-        /* 履歴・地図画面モックアップ */
-        .history-mock {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .mock-toggle {
-            display: flex;
-            background: #e2e8f0;
-            padding: 0.2rem;
-            margin: 0.5rem;
-            border-radius: 6px;
-        }
-
-        .mock-toggle-btn {
-            flex: 1;
-            text-align: center;
-            padding: 0.3rem;
-            font-weight: 700;
-            border-radius: 4px;
-            font-size: 0.7rem;
-        }
-
-        .mock-toggle-btn.active {
-            background: white;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-
-        .mock-list {
-            padding: 0.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            overflow-y: auto;
-            flex: 1;
-        }
-
-        .mock-list-item {
-            background: white;
-            border-left: 4px solid var(--accent);
-            padding: 0.5rem;
-            border-radius: 6px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
-            font-size: 0.7rem;
-        }
-
-        .mock-item-header {
-            display: flex;
-            justify-content: space-between;
-            font-weight: 700;
-            margin-bottom: 0.2rem;
-        }
-
-        .mock-badge {
-            background: #fef2f2;
-            color: #ef4444;
-            padding: 0.1rem 0.3rem;
-            border-radius: 4px;
-            font-size: 0.6rem;
-            font-weight: 900;
-        }
-
-        .mock-item-meta {
-            color: var(--text-muted);
-            font-size: 0.65rem;
-            display: flex;
-            gap: 0.5rem;
-            margin-top: 0.2rem;
-        }
-
-        /* LIVE配信画面モックアップ */
-        .live-mock {
-            flex: 1;
-            background: #000;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .live-badge-mock {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            background: #ef4444;
-            color: white;
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            font-weight: 900;
-            font-size: 0.65rem;
-            display: flex;
-            align-items: center;
-            gap: 0.2rem;
-            animation: pulse 1s infinite;
-        }
-
-        .live-viewer-mock {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(0,0,0,0.6);
-            color: white;
-            padding: 0.2rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.6rem;
-        }
-
-        .live-bottom-mock {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(transparent, rgba(0,0,0,0.8));
-            padding: 1rem 0.8rem;
-            color: white;
-            font-size: 0.7rem;
-        }
-
-        .play-btn-mock {
-            width: 50px;
-            height: 50px;
-            background: rgba(255,255,255,0.2);
-            backdrop-filter: blur(5px);
-            border: 2px solid white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-
-        .play-btn-mock:hover {
-            transform: scale(1.1);
-        }
-
-        /* セキュリティポリシー */
-        .policy-box {
+        /* ポリシーボックス */
+        .policy-scroll {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 16px;
-            padding: 1.5rem;
-            max-height: 300px;
+            padding: 1.4rem;
+            max-height: 360px;
             overflow-y: auto;
-            font-size: 0.9rem;
-            color: var(--text-dark);
-            margin-bottom: 1rem;
-        }
-
-        .policy-box h4 {
-            font-weight: 700;
-            color: var(--secondary);
-            margin-top: 1rem;
-            margin-bottom: 0.3rem;
-        }
-
-        .policy-box p, .policy-box li {
-            font-size: 0.85rem;
-            color: #475569;
-            margin-bottom: 0.5rem;
-        }
-
-        .policy-box ul {
-            padding-left: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
         }
 
         /* フッター */
@@ -590,88 +1102,719 @@
             color: white;
             text-align: center;
             padding: 2rem 1rem;
-            margin-top: 4rem;
+            margin-top: 2rem;
             border-top: 5px solid var(--primary);
-            font-size: 0.85rem;
+            font-size: 0.84rem;
         }
 
         footer p {
             color: #94a3b8;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.45rem;
         }
 
-        /* アニメーション */
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        @keyframes bounce {
-            from { transform: translateY(0); }
-            to { transform: translateY(-8px); }
-        }
-
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.6; }
-            100% { opacity: 1; }
+        /* 印刷時は全4アプリ説明書を展開表示 */
+        @media print {
+            .sticky-nav, .app-switcher {
+                display: none !important;
+            }
+            .app-guide-card {
+                display: block !important;
+                break-inside: avoid;
+                box-shadow: none !important;
+            }
+            .policy-scroll {
+                max-height: none !important;
+                overflow: visible !important;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- ヘッダー -->
-    <header>
-        <div class="logo-container">
-            <img src="/pwa-192x192.png" alt="大村市消防団">
+    <!-- 総合トップヘッダー -->
+    <header class="hero-header">
+        <div class="hero-inner">
+            <div class="hero-badge">
+                <i data-lucide="shield" style="width: 14px; height: 14px;"></i>
+                大村市消防団 DXポータル公式ガイド
+            </div>
+
+            <div class="hero-icons-row">
+                <div class="hero-icon-tile" title="Live 大村市消防団"><img src="/icons/icon-live.jpg" alt="Live 大村市消防団"></div>
+                <div class="hero-icon-tile" title="FireNavi 大村市消防団"><img src="/icons/icon-firenavi.jpg" alt="FireNavi 大村市消防団"></div>
+                <div class="hero-icon-tile" title="Search 大村市消防団"><img src="/icons/icon-search.jpg" alt="Search 大村市消防団"></div>
+                <div class="hero-icon-tile" title="Link 大村市消防団"><img src="/icons/icon-link.jpg" alt="Link 大村市消防団"></div>
+            </div>
+
+            <h1>大村市消防団 公式アプリ 操作説明書</h1>
+            <p class="hero-subtitle">4つの消防団アプリ（Live・FireNavi・Search・Link）統一マニュアル</p>
+
+            <a href="https://lin.ee/J9cBCMG" target="_blank" rel="noopener noreferrer" class="line-banner">
+                <i data-lucide="message-circle" style="width: 18px; height: 18px;"></i>
+                公式LINE「長崎県大村市消防団DX」はこちら
+                <i data-lucide="external-link" style="width: 14px; height: 14px;"></i>
+            </a>
         </div>
-        <h1>Live大村市消防団</h1>
-        <p>災害情報共有アプリ - ご利用ガイド</p>
     </header>
+
+    <!-- 上部固定クイックナビゲーション -->
+    <nav class="sticky-nav" aria-label="ページ内メニュー">
+        <div class="sticky-nav-inner">
+            <a href="#overview" class="nav-pill"><i data-lucide="layout-grid" style="width: 14px; height: 14px;"></i> 4アプリ一覧</a>
+            <button type="button" class="nav-pill live" onclick="jumpToApp('live')">Live</button>
+            <button type="button" class="nav-pill firenavi" onclick="jumpToApp('firenavi')">FireNavi</button>
+            <button type="button" class="nav-pill search" onclick="jumpToApp('search')">Search</button>
+            <button type="button" class="nav-pill link" onclick="jumpToApp('link')">Link</button>
+            <a href="#install" class="nav-pill"><i data-lucide="smartphone" style="width: 14px; height: 14px;"></i> ホーム画面追加</a>
+            <a href="#policy" class="nav-pill"><i data-lucide="shield-check" style="width: 14px; height: 14px;"></i> 運用ポリシー</a>
+        </div>
+    </nav>
 
     <div class="container">
 
-        <!-- イントロダクション -->
-        <section>
-            <h2><i data-lucide="info"></i>本アプリについて</h2>
-            <p style="font-weight: 700; margin-bottom: 0.5rem;">大村市消防団員の皆様へ</p>
-            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem;">
-                本システムは、災害現場における位置情報や被災写真の迅速な共有、およびLIVE配信機能を用いたリアルタイムな現場確認を行うための関係者（団員）専用ポータルアプリです。
-                公式LINEページ「長崎県大村市消防団DX」のメニュー画面から簡単に開き、スマートフォンやPCですぐに利用できます。団本部への報告はＩＰ無線が基本となります。その後に安全な場所から本アプリを使用して現場の詳細情報を報告して下さい。
-            </p>
-            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.4rem; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.8rem 1rem; border-radius: 12px; font-size: 0.85rem; text-align: left;">
-                <span style="font-weight: 700; color: #166534;">公式LINEアカウントはこちら：</span>
-                <a href="https://lin.ee/J9cBCMG" target="_blank" rel="noopener noreferrer" style="color: #15803d; font-weight: 900; text-decoration: underline; display: inline-flex; align-items: center; gap: 0.2rem; word-break: break-all;">
-                    長崎県大村市消防団DX (https://lin.ee/J9cBCMG)
-                    <i data-lucide="external-link" style="width: 12px; height: 12px;"></i>
-                </a>
+        <!-- 1. はじめに・4アプリ早わかり一覧 -->
+        <section id="overview" class="panel">
+            <h2 class="section-title"><i data-lucide="compass"></i>4つのアプリ 早わかり一覧</h2>
+
+            <div class="principle-box">
+                <i data-lucide="radio" style="width: 22px; height: 22px;"></i>
+                <p>
+                    【運用上の基本ルール】団本部への第一報は<strong>IP無線が基本</strong>です。安全を確保した上で、現場の状況に合わせて以下の4つの専用アプリを使い分けてください。スマートフォンでも本部パソコンでも同じ手順で利用できます。
+                </p>
+            </div>
+
+            <div class="overview-grid">
+                <!-- カード1: Live -->
+                <div class="overview-card theme-live">
+                    <div class="overview-card-head">
+                        <div class="overview-icon"><img src="/icons/icon-live.jpg" alt="Live 大村市消防団"></div>
+                        <div>
+                            <span class="overview-tag">風水害・災害状況共有</span>
+                            <h3>Live 大村市消防団</h3>
+                        </div>
+                    </div>
+                    <p class="overview-desc">
+                        災害種別・写真・位置図の報告共有、および静止画によるリアルタイムライブ配信を行うアプリです。
+                    </p>
+                    <div class="overview-actions">
+                        <button type="button" class="btn-overview primary" onclick="jumpToApp('live')">
+                            <i data-lucide="book-open" style="width: 15px; height: 15px;"></i> 説明書を見る
+                        </button>
+                        <a href="https://saigaireport.pages.dev" target="_blank" rel="noopener noreferrer" class="btn-overview outline">
+                            <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> 開く
+                        </a>
+                    </div>
+                </div>
+
+                <!-- カード2: FireNavi -->
+                <div class="overview-card theme-firenavi">
+                    <div class="overview-card-head">
+                        <div class="overview-icon"><img src="/icons/icon-firenavi.jpg" alt="FireNavi 大村市消防団"></div>
+                        <div>
+                            <span class="overview-tag">火災出動・水利・送水</span>
+                            <h3>FireNavi 大村市消防団</h3>
+                        </div>
+                    </div>
+                    <p class="overview-desc">
+                        火災発生時の位置情報・周辺水利（消火栓・防火水槽）・ホース延長ルート表示と、平常時のシミュレーション訓練用アプリです。
+                    </p>
+                    <div class="overview-actions">
+                        <button type="button" class="btn-overview primary" onclick="jumpToApp('firenavi')">
+                            <i data-lucide="book-open" style="width: 15px; height: 15px;"></i> 説明書を見る
+                        </button>
+                        <a href="https://firenavi-omura.web.app/" target="_blank" rel="noopener noreferrer" class="btn-overview outline">
+                            <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> 開く
+                        </a>
+                    </div>
+                </div>
+
+                <!-- カード3: Search -->
+                <div class="overview-card theme-search">
+                    <div class="overview-card-head">
+                        <div class="overview-icon"><img src="/icons/icon-search.jpg" alt="Search 大村市消防団"></div>
+                        <div>
+                            <span class="overview-tag">山岳行方不明者捜索</span>
+                            <h3>Search 大村市消防団</h3>
+                        </div>
+                    </div>
+                    <p class="overview-desc">
+                        山岳での行方不明者捜索時に、活動中の団員の位置情報・状況報告・捜索状況の共有を行うアプリです。
+                    </p>
+                    <div class="overview-actions">
+                        <button type="button" class="btn-overview primary" onclick="jumpToApp('search')">
+                            <i data-lucide="book-open" style="width: 15px; height: 15px;"></i> 説明書を見る
+                        </button>
+                        <a href="https://search-omura-app.pages.dev/" target="_blank" rel="noopener noreferrer" class="btn-overview outline">
+                            <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> 開く
+                        </a>
+                    </div>
+                </div>
+
+                <!-- カード4: Link -->
+                <div class="overview-card theme-link">
+                    <div class="overview-card-head">
+                        <div class="overview-icon"><img src="/icons/icon-link.jpg" alt="Link 大村市消防団"></div>
+                        <div>
+                            <span class="overview-tag">多言語・聴覚障害支援</span>
+                            <h3>Link 大村市消防団</h3>
+                        </div>
+                    </div>
+                    <p class="overview-desc">
+                        災害現場で日本語の分からない外国人や聴覚に障害のある方（聾唖者）とスムーズに意思疎通するためのアプリです。
+                    </p>
+                    <div class="overview-actions">
+                        <button type="button" class="btn-overview primary" onclick="jumpToApp('link')">
+                            <i data-lucide="book-open" style="width: 15px; height: 15px;"></i> 説明書を見る
+                        </button>
+                        <a href="https://t2ytanaka-max.github.io/Link-omura/" target="_blank" rel="noopener noreferrer" class="btn-overview outline">
+                            <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> 開く
+                        </a>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- システム運用ポリシー -->
-        <section id="policy">
-            <h2><i data-lucide="shield-check"></i>Live大村市消防団システム運用ポリシー</h2>
-            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; font-weight: 700;">
-                本システムを利用するすべての団員・関係者は、本ポリシーを遵守しなければなりません。
+        <!-- 2. 4アプリ個別操作説明書（統一レイアウト） -->
+        <section id="manuals" class="panel">
+            <h2 class="section-title"><i data-lucide="book-open"></i>アプリ別 操作説明書</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600; margin-bottom: 1rem;">
+                見たいアプリをタップして切り替えてください（すべてのアプリで共通の見方になっています）。
             </p>
-            
-            <div id="policy-content" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px; padding: 1.8rem; font-size: 0.95rem; color: var(--text-dark); display: flex; flex-direction: column; gap: 1.5rem; max-height: 380px; overflow-y: auto;">
-                <div style="text-align: center; color: var(--text-muted); font-weight: bold; padding: 2rem 0;">ポリシーを読み込み中...</div>
+
+            <!-- 切り替えタブ -->
+            <div class="app-switcher" role="tablist" aria-label="アプリ切り替え">
+                <button type="button" class="app-tab-btn active" data-app="live" onclick="selectAppGuide('live', this)">
+                    <img src="/icons/icon-live.jpg" alt=""> Live
+                </button>
+                <button type="button" class="app-tab-btn" data-app="firenavi" onclick="selectAppGuide('firenavi', this)">
+                    <img src="/icons/icon-firenavi.jpg" alt=""> FireNavi
+                </button>
+                <button type="button" class="app-tab-btn" data-app="search" onclick="selectAppGuide('search', this)">
+                    <img src="/icons/icon-search.jpg" alt=""> Search
+                </button>
+                <button type="button" class="app-tab-btn" data-app="link" onclick="selectAppGuide('link', this)">
+                    <img src="/icons/icon-link.jpg" alt=""> Link
+                </button>
+                <button type="button" class="app-tab-btn" data-app="all" onclick="selectAppGuide('all', this)">
+                    <i data-lucide="layers" style="width: 16px; height: 16px;"></i> 4アプリすべて表示
+                </button>
             </div>
-            
-            <p style="font-size: 0.85rem; color: var(--accent); font-weight: 700; margin-top: 1rem;">※本システムに正しいパスワードで初めてログインした際にも、本ポリシーへの同意手続きが求められます。</p>
+
+            <!-- ===================================================
+                 [1] Live 大村市消防団
+            =================================================== -->
+            <article id="guide-live" class="app-guide-card theme-live active">
+                <div class="unified-app-banner">
+                    <div class="unified-brand-left">
+                        <img src="/icons/icon-live.jpg" alt="Live 大村市消防団" class="unified-brand-icon">
+                        <h3 class="unified-brand-title">Live 大村市消防団</h3>
+                        <span class="unified-status-pill"><span class="unified-status-dot"></span>オンライン</span>
+                    </div>
+                    <span class="unified-role-badge">災害情報共有・ライブ配信</span>
+                </div>
+
+                <div class="app-guide-body">
+                    <div class="purpose-box">
+                        <div class="purpose-label"><i data-lucide="target" style="width: 15px; height: 15px;"></i>このアプリの目的（どんなときに使う？）</div>
+                        <p class="purpose-text">
+                            風水害・土砂災害・台風などの現場で、災害種別・現地写真・位置図を全団員と本部へ迅速に共有し、静止画によるライブ配信で現場状況をリアルタイムに伝えるアプリです。
+                        </p>
+                    </div>
+
+                    <div class="url-bar">
+                        <div class="url-text-group">
+                            <span class="url-label">アプリURL（ホーム画面追加・ブラウザ起動用）</span>
+                            <span class="url-code">https://saigaireport.pages.dev</span>
+                        </div>
+                        <div class="url-actions">
+                            <a href="https://saigaireport.pages.dev" target="_blank" rel="noopener noreferrer" class="btn-action btn-open">
+                                <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> アプリを開く
+                            </a>
+                            <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://saigaireport.pages.dev', this)">
+                                <i data-lucide="copy" style="width: 15px; height: 15px;"></i> URLをコピー
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="guide-split">
+                        <div class="steps-column">
+                            <div class="step-row">
+                                <div class="step-circle">1</div>
+                                <div>
+                                    <h4>災害種別・写真・位置図で現場報告</h4>
+                                    <p>右下の「＋」（PCでは「新規報告」）を押して、所属分団・災害種別（冠水、倒木など）・活動状況を選び、現場写真を添付します。現在地は自動で地図にセットされます（圏外でも一時保存可能）。</p>
+                                </div>
+                            </div>
+                            <div class="step-row">
+                                <div class="step-circle">2</div>
+                                <div>
+                                    <h4>タイムライン・地図・一覧表で情報共有</h4>
+                                    <p>「タイムライン」で最新報告を一覧表示、「地図表示」で発生場所と現在地（青い丸）を確認できます。パソコンでは左に一覧・右にワイド地図を並べて監視でき、CSV出力や印刷にも対応しています。</p>
+                                </div>
+                            </div>
+                            <div class="step-row">
+                                <div class="step-circle">3</div>
+                                <div>
+                                    <h4>静止画によるライブ配信で現場中継</h4>
+                                    <p>「LIVE配信」タブから所属分団を選び「配信を開始」を押すと、3秒おきに最新カメラ映像を送信します。視聴画面からは複数分団の現場を同時に確認でき、画面を閉じると配信も自動で停止します。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 画面イメージ図 -->
+                        <div class="phone-mockup" aria-label="Live大村市消防団 画面イメージ">
+                            <div class="phone-screen">
+                                <div class="mock-header">
+                                    <div class="mock-header-left">
+                                        <img src="/icons/icon-live.jpg" alt="">
+                                        <span class="mock-header-title">Live 大村市消防団</span>
+                                    </div>
+                                    <span class="mock-online">オンライン</span>
+                                </div>
+                                <div class="mock-body">
+                                    <div class="mock-pill-row">
+                                        <span class="mock-pill">タイムライン</span>
+                                        <span class="mock-pill">地図表示</span>
+                                        <span class="mock-pill">LIVE配信</span>
+                                    </div>
+                                    <div class="mock-card">
+                                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                            <span style="background:#dc2626; color:white; padding:1px 6px; border-radius:4px; font-size:0.55rem; font-weight:900;">対応中</span>
+                                            <span style="color:#64748b; font-size:0.55rem; font-weight:700;">1分団</span>
+                                        </div>
+                                        <div style="font-weight:900; color:#0f172a;">道路冠水・通行止め</div>
+                                        <div style="color:#475569; font-size:0.58rem;">📷 現場写真・📍GPS位置添付済み</div>
+                                    </div>
+                                    <div class="mock-map-area" style="height: 95px;">
+                                        <div style="position:absolute; top:28%; left:42%; background:#dc2626; color:white; font-size:0.55rem; font-weight:900; padding:2px 5px; border-radius:6px; border:1px solid white;">📍現場</div>
+                                        <div style="position:absolute; bottom:22%; right:25%; width:12px; height:12px; background:#2563eb; border:2px solid white; border-radius:50%; box-shadow:0 0 0 4px rgba(37,99,235,0.25);"></div>
+                                    </div>
+                                </div>
+                                <div class="mock-footer-tabs">
+                                    <div class="active-tab">タイムライン</div>
+                                    <div>地図</div>
+                                    <div>LIVE</div>
+                                    <div>一覧表</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="points-box">
+                        <div class="points-title"><i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i>現場で使うときのポイント</div>
+                        <ul class="points-list">
+                            <li>報告が完了・収束した際は、削除ではなく「更新（鉛筆ボタン）」から活動状況を「終了」に変更してください。</li>
+                            <li>圏外（オフライン）でも入力内容は端末に自動保存されるため、電波が回復した場所で再送できます。</li>
+                            <li>LINE内ブラウザではカメラ配信やホーム追加ができないため、必ず Safari / Chrome で開いてください。</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- ===================================================
+                 [2] FireNavi 大村市消防団
+            =================================================== -->
+            <article id="guide-firenavi" class="app-guide-card theme-firenavi">
+                <div class="unified-app-banner">
+                    <div class="unified-brand-left">
+                        <img src="/icons/icon-firenavi.jpg" alt="FireNavi 大村市消防団" class="unified-brand-icon">
+                        <h3 class="unified-brand-title">FireNavi 大村市消防団</h3>
+                        <span class="unified-status-pill"><span class="unified-status-dot"></span>オンライン</span>
+                    </div>
+                    <span class="unified-role-badge">火災出動・水利・送水訓練</span>
+                </div>
+
+                <div class="app-guide-body">
+                    <div class="purpose-box">
+                        <div class="purpose-label"><i data-lucide="target" style="width: 15px; height: 15px;"></i>このアプリの目的（どんなときに使う？）</div>
+                        <p class="purpose-text">
+                            火災発生時の現場位置情報・周辺水利（消火栓・防火水槽・その他水利）・ホース延長ルートを表示し、迅速な部署を支援するアプリです。平常時の水利確認や中継送水シミュレーション訓練にも活用します。
+                        </p>
+                    </div>
+
+                    <div class="url-bar">
+                        <div class="url-text-group">
+                            <span class="url-label">アプリURL（ホーム画面追加・ブラウザ起動用）</span>
+                            <span class="url-code">https://firenavi-omura.web.app/</span>
+                        </div>
+                        <div class="url-actions">
+                            <a href="https://firenavi-omura.web.app/" target="_blank" rel="noopener noreferrer" class="btn-action btn-open">
+                                <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> アプリを開く
+                            </a>
+                            <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://firenavi-omura.web.app/', this)">
+                                <i data-lucide="copy" style="width: 15px; height: 15px;"></i> URLをコピー
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="guide-split">
+                        <div class="steps-column">
+                            <div class="step-row">
+                                <div class="step-circle">1</div>
+                                <div>
+                                    <h4>火災発生地点と周辺の水利を確認</h4>
+                                    <p>「火災指令」や「水利マップ」を開くと、火点周辺の消火栓（赤）・防火水槽（青）・自然水利（緑）と有効半径円（消火栓100m・防火水槽140m / ホース延長圏300m等）がひと目で確認できます。</p>
+                                </div>
+                            </div>
+                            <div class="step-row">
+                                <div class="step-circle">2</div>
+                                <div>
+                                    <h4>ホース延長ルートと送水圧力を計算</h4>
+                                    <p>「送水計算」から使用予定の水利やホース本数・高低差を設定すると、火点までの延長ルート・必要ポンプ元圧・中継ポンプの要否を自動で割り出します。</p>
+                                </div>
+                            </div>
+                            <div class="step-row">
+                                <div class="step-circle">3</div>
+                                <div>
+                                    <h4>平常時のシミュレーション訓練に活用</h4>
+                                    <p>「レイヤー」切替や「検索」「現在地」機能を使い、自分の管轄エリアで火災が起きた場合を想定して「どの水利から何本延ばすか」を平常時から訓練できます。確認結果は「団員共有」で共有可能です。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 画面イメージ図 -->
+                        <div class="phone-mockup" aria-label="FireNavi大村市消防団 画面イメージ">
+                            <div class="phone-screen">
+                                <div class="mock-header">
+                                    <div class="mock-header-left">
+                                        <img src="/icons/icon-firenavi.jpg" alt="">
+                                        <span class="mock-header-title">FireNavi 大村市消防団</span>
+                                    </div>
+                                    <span class="mock-online">オンライン</span>
+                                </div>
+                                <div class="mock-body">
+                                    <div class="mock-pill-row">
+                                        <span class="mock-pill">🔴 消火栓</span>
+                                        <span class="mock-pill">🔵 防火水槽</span>
+                                        <span class="mock-pill">🟢 その他水利</span>
+                                    </div>
+                                    <div class="mock-map-area" style="height: 125px;">
+                                        <div style="position:absolute; top:20%; left:28%; width:54px; height:54px; border:1.5px dashed #dc2626; border-radius:50%; background:rgba(220,38,38,0.08);"></div>
+                                        <div style="position:absolute; top:38%; left:42%; background:#dc2626; color:white; font-size:0.52rem; font-weight:900; padding:1px 5px; border-radius:9999px;">消栓</div>
+                                        <div style="position:absolute; bottom:18%; right:18%; background:#2563eb; color:white; font-size:0.52rem; font-weight:900; padding:1px 5px; border-radius:4px;">防水</div>
+                                        <div style="position:absolute; top:18%; right:20%; background:#f97316; color:white; font-size:0.55rem; font-weight:900; padding:2px 6px; border-radius:6px;">🔥火点</div>
+                                    </div>
+                                    <div class="mock-card" style="padding:0.45rem;">
+                                        <div style="font-weight:900; color:#b91c1c; font-size:0.62rem;">ホース延長ルート・送水目安</div>
+                                        <div style="color:#475569; font-size:0.56rem;">距離 240m（ホース12本）／必要圧 0.70MPa</div>
+                                    </div>
+                                </div>
+                                <div class="mock-footer-tabs" style="grid-template-columns: repeat(5, 1fr);">
+                                    <div class="active-tab">水利マップ</div>
+                                    <div>火災指令</div>
+                                    <div>送水計算</div>
+                                    <div>レイヤー</div>
+                                    <div>現在地</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="points-box">
+                        <div class="points-title"><i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i>現場で使うときのポイント</div>
+                        <ul class="points-list">
+                            <li>表示したい水利種別（消火栓・防火水槽・その他水利）は上部のボタンでON/OFFを切り替えられます。</li>
+                            <li>水利番号や施設名での検索バーを使うと、目標の水利へすぐ移動できます。</li>
+                            <li>平常時の分団訓練や点検時に「どの水利が使えるか・ルートに障害物はないか」を事前確認しておくと出動時に役立ちます。</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- ===================================================
+                 [3] Search 大村市消防団
+            =================================================== -->
+            <article id="guide-search" class="app-guide-card theme-search">
+                <div class="unified-app-banner">
+                    <div class="unified-brand-left">
+                        <img src="/icons/icon-search.jpg" alt="Search 大村市消防団" class="unified-brand-icon">
+                        <h3 class="unified-brand-title">Search 大村市消防団</h3>
+                        <span class="unified-status-pill"><span class="unified-status-dot"></span>オンライン</span>
+                    </div>
+                    <span class="unified-role-badge">山岳捜索・団員位置共有</span>
+                </div>
+
+                <div class="app-guide-body">
+                    <div class="purpose-box">
+                        <div class="purpose-label"><i data-lucide="target" style="width: 15px; height: 15px;"></i>このアプリの目的（どんなときに使う？）</div>
+                        <p class="purpose-text">
+                            山岳地域での行方不明者捜索出動時に、各班・各団員の現在位置情報（GPS）と捜索中の状況報告をリアルタイムで共有し、安全管理と捜索効率を高めるアプリです。
+                        </p>
+                    </div>
+
+                    <div class="url-bar">
+                        <div class="url-text-group">
+                            <span class="url-label">アプリURL（ホーム画面追加・ブラウザ起動用）</span>
+                            <span class="url-code">https://search-omura-app.pages.dev/</span>
+                        </div>
+                        <div class="url-actions">
+                            <a href="https://search-omura-app.pages.dev/" target="_blank" rel="noopener noreferrer" class="btn-action btn-open">
+                                <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> アプリを開く
+                            </a>
+                            <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://search-omura-app.pages.dev/', this)">
+                                <i data-lucide="copy" style="width: 15px; height: 15px;"></i> URLをコピー
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="guide-split">
+                        <div class="steps-column">
+                            <div class="step-row">
+                                <div class="step-circle">1</div>
+                                <div>
+                                    <h4>捜索開始時に団員の現在地（GPS）を共有</h4>
+                                    <p>山岳捜索の現場へ入る際、スマートフォンの位置情報（GPS）をONにしてアプリを起動します。自分の班や団員の位置が地図上に表示され、各班がどのルート・標高帯にいるか把握できます。</p>
+                                </div>
+                            </div>
+                            <div class="step-row">
+                                <div class="step-circle">2</div>
+                                <div>
+                                    <h4>捜索状況や発見情報を位置付きで報告</h4>
+                                    <p>捜索完了エリア、通行不能箇所、遺留品や手がかりの発見などをアプリから送信すると、正確な座標付きで即座に記録・共有されます。</p>
+                                </div>
+                            </div>
+                            <div class="step-row">
+                                <div class="step-circle">3</div>
+                                <div>
+                                    <h4>捜索本部と各班で全体状況をリアルタイム共有</h4>
+                                    <p>他の団員の位置や報告が地図と一覧で更新されるため、捜索の重複や見落としを防ぎ、二次遭難防止（団員の安全確認）にも役立ちます。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 画面イメージ図 -->
+                        <div class="phone-mockup" aria-label="Search大村市消防団 画面イメージ">
+                            <div class="phone-screen">
+                                <div class="mock-header">
+                                    <div class="mock-header-left">
+                                        <img src="/icons/icon-search.jpg" alt="">
+                                        <span class="mock-header-title">Search 大村市消防団</span>
+                                    </div>
+                                    <span class="mock-online">オンライン</span>
+                                </div>
+                                <div class="mock-body">
+                                    <div class="mock-pill-row">
+                                        <span class="mock-pill">⛰️ 捜索マップ</span>
+                                        <span class="mock-pill">👥 団員位置</span>
+                                        <span class="mock-pill">📝 状況報告</span>
+                                    </div>
+                                    <div class="mock-map-area" style="height: 125px; background-color:#dcfce7;">
+                                        <div style="position:absolute; top:20%; left:22%; background:#1d4ed8; color:white; font-size:0.52rem; font-weight:900; padding:2px 6px; border-radius:9999px; border:1px solid white;">A班</div>
+                                        <div style="position:absolute; top:55%; left:52%; background:#1d4ed8; color:white; font-size:0.52rem; font-weight:900; padding:2px 6px; border-radius:9999px; border:1px solid white;">B班</div>
+                                        <div style="position:absolute; bottom:16%; right:16%; background:#dc2626; color:white; font-size:0.52rem; font-weight:900; padding:2px 6px; border-radius:6px; border:1px solid white;">🚩要確認</div>
+                                    </div>
+                                    <div class="mock-card" style="padding:0.45rem;">
+                                        <div style="font-weight:900; color:#1d4ed8; font-size:0.62rem;">最新の捜索状況報告</div>
+                                        <div style="color:#475569; font-size:0.56rem;">登山道北側ルート 捜索中・手がかり確認</div>
+                                    </div>
+                                </div>
+                                <div class="mock-footer-tabs">
+                                    <div class="active-tab">地図</div>
+                                    <div>団員位置</div>
+                                    <div>状況報告</div>
+                                    <div>共有履歴</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="points-box">
+                        <div class="points-title"><i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i>現場で使うときのポイント</div>
+                        <ul class="points-list">
+                            <li>山間部はバッテリー消費が早いため、位置情報利用時はモバイルバッテリーの携行をおすすめします。</li>
+                            <li>スマートフォンの設定でブラウザの位置情報アクセスを必ず「許可」にしてお使いください。</li>
+                            <li>発見情報や急変時は、まず無線・電話で本部へ連絡し、あわせて正確な位置座標をアプリで送信してください。</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- ===================================================
+                 [4] Link 大村市消防団
+            =================================================== -->
+            <article id="guide-link" class="app-guide-card theme-link">
+                <div class="unified-app-banner">
+                    <div class="unified-brand-left">
+                        <img src="/icons/icon-link.jpg" alt="Link 大村市消防団" class="unified-brand-icon">
+                        <h3 class="unified-brand-title">Link 大村市消防団</h3>
+                        <span class="unified-status-pill"><span class="unified-status-dot"></span>オンライン</span>
+                    </div>
+                    <span class="unified-role-badge">外国人・聴覚障害者コミュニケーション</span>
+                </div>
+
+                <div class="app-guide-body">
+                    <div class="purpose-box">
+                        <div class="purpose-label"><i data-lucide="target" style="width: 15px; height: 15px;"></i>このアプリの目的（どんなときに使う？）</div>
+                        <p class="purpose-text">
+                            災害現場で日本語が通じない外国人の方や、聴覚に障害のある方（日本の聾唖者を含む）と遭遇した際、画面を見せ合いながら素早く安全確認や避難誘導のコミュニケーションを取るためのアプリです。
+                        </p>
+                    </div>
+
+                    <div class="url-bar">
+                        <div class="url-text-group">
+                            <span class="url-label">アプリURL（ホーム画面追加・ブラウザ起動用）</span>
+                            <span class="url-code">https://t2ytanaka-max.github.io/Link-omura/</span>
+                        </div>
+                        <div class="url-actions">
+                            <a href="https://t2ytanaka-max.github.io/Link-omura/" target="_blank" rel="noopener noreferrer" class="btn-action btn-open">
+                                <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> アプリを開く
+                            </a>
+                            <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://t2ytanaka-max.github.io/Link-omura/', this)">
+                                <i data-lucide="copy" style="width: 15px; height: 15px;"></i> URLをコピー
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="guide-split">
+                        <div class="steps-column">
+                            <div class="step-row">
+                                <div class="step-circle">1</div>
+                                <div>
+                                    <h4>現場で言葉が通じない方と遭遇したらすぐ起動</h4>
+                                    <p>「日本語が分からない外国人」や「耳が聞こえない・話せない方（聾唖者）」と出会った際にアプリを開きます。ホーム画面にアイコンを追加しておけば1タップで即座に画面を見せられます。</p>
+                                </div>
+                            </div>
+                            <div class="step-row">
+                                <div class="step-circle">2</div>
+                                <div>
+                                    <h4>多言語表示や分かりやすい画面で意思疎通</h4>
+                                    <p>相手の言語を選択したり、大きく見やすい文字・図解メニューを使って「けがはありませんか？」「家族は全員いますか？」などの確認事項をスマホ画面で見せます。</p>
+                                </div>
+                            </div>
+                            <div class="step-row">
+                                <div class="step-circle">3</div>
+                                <div>
+                                    <h4>安全確認と避難場所への誘導を正確に伝える</h4>
+                                    <p>相手にも画面をタップしてもらいながら意思を確認し、「危険なので避難してください」「救急車を呼びました」といった大切な指示をミスなく伝達して安心させます。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 画面イメージ図 -->
+                        <div class="phone-mockup" aria-label="Link大村市消防団 画面イメージ">
+                            <div class="phone-screen">
+                                <div class="mock-header">
+                                    <div class="mock-header-left">
+                                        <img src="/icons/icon-link.jpg" alt="">
+                                        <span class="mock-header-title">Link 大村市消防団</span>
+                                    </div>
+                                    <span class="mock-online">オンライン</span>
+                                </div>
+                                <div class="mock-body">
+                                    <div class="mock-pill-row">
+                                        <span class="mock-pill">🇯🇵 日本語(筆談)</span>
+                                        <span class="mock-pill">🇺🇸 English</span>
+                                        <span class="mock-pill">🇨🇳 中文 / 🇻🇳 Tiếng Việt</span>
+                                    </div>
+                                    <div class="mock-card">
+                                        <div style="font-size:0.58rem; color:#047857; font-weight:900; margin-bottom:2px;">安全確認カード</div>
+                                        <div style="font-weight:900; color:#0f172a; font-size:0.72rem; margin-bottom:4px;">けがはありませんか？<br><span style="font-size:0.56rem; color:#475569;">Are you injured?</span></div>
+                                        <div style="display:flex; gap:4px;">
+                                            <span style="flex:1; text-align:center; background:#dcfce7; color:#166534; font-weight:900; padding:3px; border-radius:6px; font-size:0.58rem;">⭕ はい (Yes)</span>
+                                            <span style="flex:1; text-align:center; background:#fee2e2; color:#991b1b; font-weight:900; padding:3px; border-radius:6px; font-size:0.58rem;">❌ いいえ (No)</span>
+                                        </div>
+                                    </div>
+                                    <div class="mock-card" style="background:#ecfdf5; border-color:#a7f3d0;">
+                                        <div style="font-weight:900; color:#065f46; font-size:0.62rem;">🏃 避難案内・救助連絡</div>
+                                        <div style="color:#047857; font-size:0.55rem;">「安全な場所へ案内します」「救急車を呼びます」</div>
+                                    </div>
+                                </div>
+                                <div class="mock-footer-tabs">
+                                    <div class="active-tab">言語選択</div>
+                                    <div>安否・怪我</div>
+                                    <div>避難誘導</div>
+                                    <div>筆談</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="points-box">
+                        <div class="points-title"><i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i>現場で使うときのポイント</div>
+                        <ul class="points-list">
+                            <li>夜間や煙・騒音のある現場でも見やすいよう、相手へスマホを見せるときは画面の明るさを上げておくと親切です。</li>
+                            <li>日本語の大きい文字表示は、外国人の方だけでなく日本人の聴覚障害者（聾唖者）や高齢の方との筆談代わりにも大変有効です。</li>
+                            <li>緊急時はまず身振り手振りで安全を確保した上で、落ち着いた場所で状況確認にご使用ください。</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
         </section>
 
-        <!-- 導入方法（PWA追加方法） -->
-        <section id="install">
-            <h2><i data-lucide="smartphone"></i>スマホのホーム画面に追加する（導入方法）</h2>
-            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+        <!-- 3. 4アプリ共通：スマホのホーム画面に追加する（導入方法） -->
+        <section id="install" class="panel">
+            <h2 class="section-title"><i data-lucide="smartphone"></i>4つのアプリをスマホのホーム画面に追加する（導入方法）</h2>
+            <p style="color: var(--text-muted); font-size: 0.94rem; margin-bottom: 1.2rem;">
                 本アプリは、スマートフォンのホーム画面にアイコンを追加することで、いつでも通常のアプリのように1タップで起動できるようになります。自動でインストールメッセージが表示される設計ですが、表示されない場合以下の手順でホーム画面に追加して下さい。
             </p>
-            
+
+            <!-- 4アプリURLコピー早見表 -->
+            <p style="font-size: 0.85rem; font-weight: 900; color: var(--secondary); margin-bottom: 0.65rem;">
+                ▼ 追加したいアプリのURLを「コピー」ボタンでコピーして、下のブラウザ手順へ進んでください
+            </p>
+            <div class="copy-grid">
+                <div class="copy-item">
+                    <div class="copy-item-left">
+                        <img src="/icons/icon-live.jpg" alt="Live">
+                        <div style="min-width:0;">
+                            <div class="copy-item-name">Live 大村市消防団</div>
+                            <div class="copy-item-url">https://saigaireport.pages.dev</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://saigaireport.pages.dev', this)">
+                        <i data-lucide="copy" style="width: 14px; height: 14px;"></i> コピー
+                    </button>
+                </div>
+
+                <div class="copy-item">
+                    <div class="copy-item-left">
+                        <img src="/icons/icon-firenavi.jpg" alt="FireNavi">
+                        <div style="min-width:0;">
+                            <div class="copy-item-name">FireNavi 大村市消防団</div>
+                            <div class="copy-item-url">https://firenavi-omura.web.app/</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://firenavi-omura.web.app/', this)">
+                        <i data-lucide="copy" style="width: 14px; height: 14px;"></i> コピー
+                    </button>
+                </div>
+
+                <div class="copy-item">
+                    <div class="copy-item-left">
+                        <img src="/icons/icon-search.jpg" alt="Search">
+                        <div style="min-width:0;">
+                            <div class="copy-item-name">Search 大村市消防団</div>
+                            <div class="copy-item-url">https://search-omura-app.pages.dev/</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://search-omura-app.pages.dev/', this)">
+                        <i data-lucide="copy" style="width: 14px; height: 14px;"></i> コピー
+                    </button>
+                </div>
+
+                <div class="copy-item">
+                    <div class="copy-item-left">
+                        <img src="/icons/icon-link.jpg" alt="Link">
+                        <div style="min-width:0;">
+                            <div class="copy-item-name">Link 大村市消防団</div>
+                            <div class="copy-item-url">https://t2ytanaka-max.github.io/Link-omura/</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://t2ytanaka-max.github.io/Link-omura/', this)">
+                        <i data-lucide="copy" style="width: 14px; height: 14px;"></i> コピー
+                    </button>
+                </div>
+            </div>
+
+            <!-- iOS / Android タブ -->
             <div class="tab-buttons">
-                <button class="tab-btn active" onclick="switchTab('ios')"><i data-lucide="apple"></i>iPhone (iOS) の場合</button>
-                <button class="tab-btn" onclick="switchTab('android')"><i data-lucide="smartphone"></i>Android の場合</button>
+                <button type="button" class="tab-btn active" data-platform="ios" onclick="switchTab('ios', this)"><i data-lucide="apple"></i>iPhone (iOS) の場合</button>
+                <button type="button" class="tab-btn" data-platform="android" onclick="switchTab('android', this)"><i data-lucide="smartphone"></i>Android の場合</button>
             </div>
 
             <!-- iOS手順 -->
@@ -681,19 +1824,19 @@
                         <div class="step-num">1</div>
                         <div class="step-icon-wrapper"><i data-lucide="compass"></i></div>
                         <h3>Safariで開く</h3>
-                        <p>以下のURLアドレスを長押しコピーして、必ず標準ブラウザの「Safari」で開いてください。（LINE内ブラウザではホーム追加ができません）URLアドレス：https://saigaireport.pages.dev</p>
+                        <p>上記の追加したいアプリのURLをコピー（または長押しコピー）して、必ず標準ブラウザの「Safari」で開いてください。（LINE内ブラウザではホーム追加ができません）</p>
                     </div>
                     <div class="step-card">
                         <div class="step-num">2</div>
                         <div class="step-icon-wrapper"><i data-lucide="share"></i></div>
                         <h3>共有ボタンをタップ</h3>
-                        <p>画面下部にある「共有アイコン（四角から矢印が飛び出ているマーク）」をタップします。</p>
+                        <p>画面下部にある「共有アイコン（四角から上向き矢印が飛び出ているマーク）」をタップします。</p>
                     </div>
                     <div class="step-card">
                         <div class="step-num">3</div>
                         <div class="step-icon-wrapper"><i data-lucide="plus-square"></i></div>
                         <h3>ホーム画面に追加</h3>
-                        <p>メニュー内の「ホーム画面に追加」をタップすると、スマホの画面に大村市消防団のアイコンが追加され導入完了です。</p>
+                        <p>メニュー内の「ホーム画面に追加」をタップすると、スマホのホーム画面に消防団アプリのアイコンが追加され導入完了です。</p>
                     </div>
                 </div>
             </div>
@@ -705,13 +1848,13 @@
                         <div class="step-num">1</div>
                         <div class="step-icon-wrapper"><i data-lucide="chrome"></i></div>
                         <h3>Chromeで開く</h3>
-                        <p>以下のURLアドレスを長押しコピーして、必ず標準ブラウザの「Google Chrome」で開いてください。（LINE内ブラウザではホーム追加ができません）URLアドレス：https://saigaireport.pages.dev</p>
+                        <p>上記の追加したいアプリのURLをコピー（または長押しコピー）して、必ず標準ブラウザの「Google Chrome」で開いてください。（LINE内ブラウザではホーム追加ができません）</p>
                     </div>
                     <div class="step-card">
                         <div class="step-num">2</div>
                         <div class="step-icon-wrapper"><i data-lucide="more-vertical"></i></div>
                         <h3>メニューをタップ</h3>
-                        <p>画面右上（または右下）にある「その他メニュー（点3つのマーク）」をタップします。</p>
+                        <p>画面右上にある「その他メニュー（点が縦に3つ並んだマーク）」をタップします。</p>
                     </div>
                     <div class="step-card">
                         <div class="step-num">3</div>
@@ -723,290 +1866,129 @@
             </div>
         </section>
 
-        <!-- 使用方法 -->
-        <section id="manual">
-            <h2><i data-lucide="book-open"></i>アプリの使用方法</h2>
-            
-            <div class="manual-grid">
-                
-                <!-- 1. 現場報告のしかた -->
-                <div class="manual-item">
-                    <div class="manual-desc">
-                        <h3><span style="background: var(--primary); color: white; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;">1</span>現場情報の報告</h3>
-                        <p>災害現場に到着したら、状況を簡単に報告できます。</p>
-                        <ul>
-                            <li><strong>位置情報の自動選択</strong>：今いる場所が自動的に地図上にセットされます。</li>
-                            <li><strong>現場写真の添付</strong>：カメラボタンから、その場で撮影した写真をすぐに添付できます。</li>
-                            <li><strong>災害種別の選択</strong>：道路冠水、土砂崩れなど、タップするだけで選べます。</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <!-- スマホモック：報告画面 -->
-                        <div class="phone-mockup">
-                            <div class="screen">
-                                <div class="app-header" style="background: white; color: var(--secondary); border-bottom: 1px solid #e2e8f0; padding: 0.8rem 0.5rem; display: flex; align-items: center; justify-content: space-between;">
-                                    <div style="font-size: 0.7rem; font-weight: 900; color: #1e293b;">大村市消防団災害報告アプリ</div>
-                                    <div style="font-size: 0.6rem; color: #2563eb; border: 1px solid #bfdbfe; background: #eff6ff; padding: 0.2rem 0.4rem; border-radius: 4px; font-weight: 700; display: flex; align-items: center; gap: 0.15rem;">
-                                        <i data-lucide="list-filter" style="width: 10px; height: 10px;"></i>履歴
-                                    </div>
-                                </div>
-                                <div class="form-mock" style="background: #f8fafc; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.6rem; overflow-y: auto; flex: 1;">
-                                    <!-- 所属分団 -->
-                                    <div class="mock-field" style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.6rem;">
-                                        <div class="mock-label" style="font-size: 0.65rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">所属分団</div>
-                                        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.3rem 0.5rem; color: #94a3b8; font-size: 0.65rem; display: flex; justify-content: space-between; align-items: center; background: white;">
-                                            選択してください
-                                            <i data-lucide="chevron-down" style="width: 12px; height: 12px;"></i>
-                                        </div>
-                                    </div>
-                                    <!-- 災害内容 -->
-                                    <div class="mock-field" style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.6rem;">
-                                        <div class="mock-label" style="font-size: 0.65rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">災害内容</div>
-                                        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.3rem 0.5rem; color: #94a3b8; font-size: 0.65rem; display: flex; justify-content: space-between; align-items: center; background: white;">
-                                            選択してください
-                                            <i data-lucide="chevron-down" style="width: 12px; height: 12px;"></i>
-                                        </div>
-                                    </div>
-                                    <!-- 位置情報 -->
-                                    <div class="mock-field" style="background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.6rem; display: flex; flex-direction: column;">
-                                        <div class="mock-label" style="font-size: 0.65rem; font-weight: 700; color: #475569; margin-bottom: 0.3rem;">位置情報</div>
-                                        <div class="mock-map-box" style="height: 110px; background: #cbd5e1; border-radius: 6px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
-                                            <!-- 地図の背景風グラフィック -->
-                                            <div style="position: absolute; width: 100%; height: 100%; opacity: 0.15; background-image: radial-gradient(circle, #000 10%, transparent 10%); background-size: 15px 15px;"></div>
-                                            <!-- 道路を模した線 -->
-                                            <div style="position: absolute; width: 120%; height: 6px; background: #94a3b8; transform: rotate(-10deg); top: 50%;"></div>
-                                            <div style="position: absolute; width: 120%; height: 6px; background: #94a3b8; transform: rotate(45deg); left: 30%;"></div>
-                                            <!-- ズームコントロール -->
-                                            <div style="position: absolute; top: 5px; left: 5px; background: white; border: 1px solid #cbd5e1; border-radius: 3px; display: flex; flex-direction: column; font-size: 0.6rem; font-weight: 900; overflow: hidden; color: #334155;">
-                                                <span style="padding: 0.1rem 0.25rem; border-bottom: 1px solid #cbd5e1;">+</span>
-                                                <span style="padding: 0.1rem 0.25rem;">−</span>
-                                            </div>
-                                            <!-- マップピン -->
-                                            <i data-lucide="map-pin" class="mock-map-pin" style="color: #2563eb; position: absolute; z-index: 10; margin-top: -10px;" size="20"></i>
-                                            <span style="font-size: 0.5rem; color: #1e293b; background: rgba(255,255,255,0.9); padding: 0.1rem 0.3rem; border-radius: 3px; position: absolute; bottom: 5px; z-index: 10; font-weight: 700; border: 1px solid #cbd5e1;">国道444号付近</span>
-                                        </div>
-                                    </div>
-                                    <!-- 確認画面へボタン -->
-                                    <div style="background: #d90429; color: white; text-align: center; padding: 0.6rem; border-radius: 6px; font-weight: 900; font-size: 0.75rem; margin-top: 0.2rem; cursor: pointer;">確認画面へ</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <!-- 4. システム運用ポリシー -->
+        <section id="policy" class="panel">
+            <h2 class="section-title"><i data-lucide="shield-check"></i>大村市消防団システム運用ポリシー</h2>
+            <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.25rem; font-weight: 700;">
+                本システムを利用するすべての団員・関係者は、本ポリシーを遵守しなければなりません。
+            </p>
 
-                <!-- 2. 一覧と地図の確認 -->
-                <div class="manual-item reverse">
-                    <div class="manual-desc">
-                        <h3><span style="background: var(--primary); color: white; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;">2</span>報告状況の確認と地図</h3>
-                        <p>他の団員が投稿した災害報告を、リアルタイムに把握できます。</p>
-                        <ul>
-                            <li><strong>地図表示</strong>：大村市全域の地図上に、災害情報ピンが配置されます。タップすると詳細が見られます。</li>
-                            <li><strong>一覧リスト</strong>：時系列に報告内容、担当分団、現場写真、報告日時が一覧表示されます。</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <!-- スマホモック：履歴画面 -->
-                        <div class="phone-mockup">
-                            <div class="screen" style="background: white;">
-                                <!-- ヘッダー -->
-                                <div class="app-header" style="background: white; color: var(--secondary); border-bottom: 1px solid #e2e8f0; padding: 0.8rem 0.5rem; display: flex; align-items: center; justify-content: space-between;">
-                                    <div style="font-size: 0.75rem; font-weight: 900; color: #1e293b;">全災害情報タイムライン</div>
-                                    <i data-lucide="bell" style="width: 13px; height: 13px; color: #2563eb;"></i>
-                                </div>
-                                <div class="history-mock" style="background: white; position: relative; height: calc(100% - 35px); display: flex; flex-direction: column;">
-                                    <!-- タブ切り替え -->
-                                    <div class="mock-toggle" style="background: #f1f5f9; padding: 0.2rem; margin: 0.4rem; border-radius: 8px; display: flex; gap: 0.2rem;">
-                                        <div class="mock-toggle-btn" style="flex: 1; text-align: center; padding: 0.35rem; font-weight: 700; border-radius: 6px; font-size: 0.65rem; background: white; color: #1e293b; display: flex; align-items: center; justify-content: center; gap: 0.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-                                            <i data-lucide="clipboard-list" style="width: 10px; height: 10px; color: #2563eb;"></i>一覧
-                                        </div>
-                                        <div class="mock-toggle-btn" style="flex: 1; text-align: center; padding: 0.35rem; font-weight: 700; border-radius: 6px; font-size: 0.65rem; color: #64748b; display: flex; align-items: center; justify-content: center; gap: 0.2rem;">
-                                            <i data-lucide="map" style="width: 10px; height: 10px;"></i>地図
-                                        </div>
-                                        <div class="mock-toggle-btn" style="flex: 1; text-align: center; padding: 0.35rem; font-weight: 700; border-radius: 6px; font-size: 0.65rem; color: #64748b; display: flex; align-items: center; justify-content: center; gap: 0.2rem;">
-                                            <i data-lucide="video" style="width: 10px; height: 10px;"></i>LIVE
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- リスト -->
-                                    <div class="mock-list" style="padding: 0.4rem; display: flex; flex-direction: column; gap: 0.6rem; overflow-y: auto; flex: 1; margin-bottom: 40px;">
-                                        <!-- 1分団 -->
-                                        <div style="display: flex; gap: 0.5rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem; font-size: 0.65rem; text-align: left;">
-                                            <div style="width: 55px; height: 55px; background: #cbd5e1; border-radius: 6px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #94a3b8;">
-                                                <i data-lucide="image" style="width: 14px; height: 14px;"></i>
-                                            </div>
-                                            <div style="flex: 1; display: flex; flex-direction: column;">
-                                                <div style="font-weight: 700; color: #1e293b; line-height: 1.2;">
-                                                    1分団（久原） 路面に土砂流出 
-                                                    <span style="color: #2563eb; font-weight: 700; font-size: 0.55rem; display: block; margin-top: 0.1rem;">応急処置済み 2次対応者へ引き継ぎ</span>
-                                                </div>
-                                                <div style="color: #64748b; font-size: 0.55rem; margin-top: 0.15rem;">2026/03/30 13:47:00</div>
-                                                <div style="color: #334155; font-size: 0.55rem;">サンプル災害情報</div>
-                                                <div style="display: flex; justify-content: flex-end; gap: 0.5rem; color: #94a3b8; margin-top: 0.15rem;">
-                                                    <i data-lucide="trash-2" style="width: 9px; height: 9px;"></i>
-                                                    <i data-lucide="edit-3" style="width: 9px; height: 9px;"></i>
-                                                    <i data-lucide="map-pin" style="width: 9px; height: 9px;"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!-- 11分団 -->
-                                        <div style="display: flex; gap: 0.5rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem; font-size: 0.65rem; text-align: left;">
-                                            <div style="width: 55px; height: 55px; background: #cbd5e1; border-radius: 6px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #94a3b8;">
-                                                <i data-lucide="image" style="width: 14px; height: 14px;"></i>
-                                            </div>
-                                            <div style="flex: 1; display: flex; flex-direction: column;">
-                                                <div style="font-weight: 700; color: #1e293b; line-height: 1.2;">
-                                                    11分団（立福寺） 土砂崩れ 
-                                                    <span style="color: #16a34a; font-weight: 700; font-size: 0.55rem; display: block; margin-top: 0.1rem;">現場不明 差戻し</span>
-                                                </div>
-                                                <div style="color: #64748b; font-size: 0.55rem; margin-top: 0.15rem;">2026/03/30 13:47:00</div>
-                                                <div style="color: #334155; font-size: 0.55rem;">サンプル災害情報 石積崩落</div>
-                                                <div style="display: flex; justify-content: flex-end; gap: 0.5rem; color: #94a3b8; margin-top: 0.15rem;">
-                                                    <i data-lucide="trash-2" style="width: 9px; height: 9px;"></i>
-                                                    <i data-lucide="edit-3" style="width: 9px; height: 9px;"></i>
-                                                    <i data-lucide="map-pin" style="width: 9px; height: 9px;"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!-- 14分団 -->
-                                        <div style="display: flex; gap: 0.5rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem; font-size: 0.65rem; text-align: left;">
-                                            <div style="width: 55px; height: 55px; background: #cbd5e1; border-radius: 6px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #94a3b8;">
-                                                <i data-lucide="image" style="width: 14px; height: 14px;"></i>
-                                            </div>
-                                            <div style="flex: 1; display: flex; flex-direction: column;">
-                                                <div style="font-weight: 700; color: #1e293b; line-height: 1.2;">
-                                                    14分団（二本松） 路面破壊 
-                                                    <span style="color: #dc2626; font-weight: 700; font-size: 0.55rem; display: block; margin-top: 0.1rem;">対応中</span>
-                                                </div>
-                                                <div style="color: #64748b; font-size: 0.55rem; margin-top: 0.15rem;">2026/03/30 13:31:00</div>
-                                                <div style="color: #334155; font-size: 0.55rem;">サンプル災害情報</div>
-                                                <div style="display: flex; justify-content: flex-end; gap: 0.5rem; color: #94a3b8; margin-top: 0.15rem;">
-                                                    <i data-lucide="trash-2" style="width: 9px; height: 9px;"></i>
-                                                    <i data-lucide="edit-3" style="width: 9px; height: 9px;"></i>
-                                                    <i data-lucide="map-pin" style="width: 9px; height: 9px;"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- 右下の丸いプラスボタン -->
-                                    <div style="position: absolute; bottom: 50px; right: 12px; width: 40px; height: 40px; background: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 4px 10px rgba(37,99,235,0.4); cursor: pointer; z-index: 20;">
-                                        <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
-                                    </div>
-
-                                    <!-- ナビゲーションフッター -->
-                                    <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; color: #2563eb; font-weight: 700; flex-direction: column; gap: 0.1rem; z-index: 10;">
-                                        <i data-lucide="clipboard-list" style="width: 12px; height: 12px;"></i>
-                                        災害報告
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. LIVE配信 -->
-                <div class="manual-item">
-                    <div class="manual-desc">
-                        <h3><span style="background: var(--primary); color: white; border-radius: 50%; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;">3</span>災害LIVE配信の視聴（音声なし）</h3>
-                        <p>災害現地の団員が配信しているリアルタイム画像を表示（3秒間隔静止画）</p>
-                        <ul>
-                            <li><strong>配信開始通知</strong>：他の団員がLIVE配信を開始すると、アプリ画面に通知バナーが表示されます。</li>
-                            <li><strong>タップして視聴</strong>：団員スマートフォンのバッテリー、ギガ数消費を抑えるために3秒間隔の静止画で配信します。</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <!-- スマホモック：LIVE画面 -->
-                        <div class="phone-mockup">
-                            <div class="screen" style="background: white;">
-                                <!-- ヘッダー -->
-                                <div class="app-header" style="background: white; color: var(--secondary); border-bottom: 1px solid #e2e8f0; padding: 0.8rem 0.5rem; display: flex; align-items: center; justify-content: space-between;">
-                                    <div style="font-size: 0.75rem; font-weight: 900; color: #1e293b;">全災害情報タイムライン</div>
-                                    <i data-lucide="bell" style="width: 13px; height: 13px; color: #2563eb;"></i>
-                                </div>
-                                <div class="history-mock" style="background: white; position: relative; height: calc(100% - 35px); display: flex; flex-direction: column;">
-                                    <!-- タブ切り替え -->
-                                    <div class="mock-toggle" style="background: #f1f5f9; padding: 0.2rem; margin: 0.4rem; border-radius: 8px; display: flex; gap: 0.2rem;">
-                                        <div class="mock-toggle-btn" style="flex: 1; text-align: center; padding: 0.35rem; font-weight: 700; border-radius: 6px; font-size: 0.65rem; color: #64748b; display: flex; align-items: center; justify-content: center; gap: 0.2rem;">
-                                            <i data-lucide="clipboard-list" style="width: 10px; height: 10px;"></i>一覧
-                                        </div>
-                                        <div class="mock-toggle-btn" style="flex: 1; text-align: center; padding: 0.35rem; font-weight: 700; border-radius: 6px; font-size: 0.65rem; color: #64748b; display: flex; align-items: center; justify-content: center; gap: 0.2rem;">
-                                            <i data-lucide="map" style="width: 10px; height: 10px;"></i>地図
-                                        </div>
-                                        <div class="mock-toggle-btn active" style="flex: 1; text-align: center; padding: 0.35rem; font-weight: 700; border-radius: 6px; font-size: 0.65rem; background: white; color: #ef4444; display: flex; align-items: center; justify-content: center; gap: 0.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #fecaca;">
-                                            <i data-lucide="video" style="width: 10px; height: 10px; color: #ef4444;"></i>LIVE
-                                        </div>
-                                    </div>
-
-                                    <!-- サブタブ -->
-                                    <div style="display: flex; gap: 0.5rem; padding: 0 0.4rem; margin-bottom: 0.4rem;">
-                                        <div style="flex: 1; text-align: center; padding: 0.3rem; border-radius: 6px; font-size: 0.65rem; font-weight: 700; background: #f1f5f9; color: #64748b;">LIVE視聴</div>
-                                        <div style="flex: 1; text-align: center; padding: 0.3rem; border-radius: 6px; font-size: 0.65rem; font-weight: 700; background: white; color: #2563eb; border: 1px solid #bfdbfe;">自分が配信する</div>
-                                    </div>
-
-                                    <!-- LIVE配信情報ボックス -->
-                                    <div style="background: #eff6ff; border: 1px solid #dbeafe; border-radius: 8px; padding: 0.5rem; margin: 0 0.4rem 0.4rem; display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.65rem; text-align: left; position: relative;">
-                                        <div style="font-weight: 700; color: #1e40af;">【省データ・コマ送りLIVE】</div>
-                                        <div style="color: #1e40af; line-height: 1.2; padding-right: 35px; font-size: 0.6rem;">3秒おきに画像を送信します。画面を閉じたりスリープさせたりしないでください。</div>
-                                        <div style="position: absolute; right: 8px; top: 8px; background: #bfdbfe; color: #1e40af; padding: 0.1rem 0.2rem; border-radius: 3px; font-size: 0.5rem; font-weight: 700;">配信中</div>
-                                    </div>
-
-                                    <!-- 中継を停止するボタン -->
-                                    <div style="background: #d90429; color: white; text-align: center; padding: 0.5rem; border-radius: 6px; font-weight: 900; font-size: 0.75rem; margin: 0 0.4rem 0.4rem; cursor: pointer;">中継を停止する</div>
-
-                                    <!-- LIVE映像プレビュー領域 -->
-                                    <div style="flex: 1; border: 2px solid #ef4444; border-radius: 8px; margin: 0 0.4rem 45px; overflow: hidden; position: relative; background: #cbd5e1; min-height: 120px;">
-                                        <!-- 地図やカメラ背景を模したプレビュー -->
-                                        <div style="position: absolute; width: 100%; height: 100%; opacity: 0.15; background-image: linear-gradient(45deg, #000 25%, transparent 25%), linear-gradient(-45deg, #000 25%, transparent 25%); background-size: 15px 15px;"></div>
-                                        <div style="position: absolute; top: 8px; left: 8px; background: #fecaca; color: #dc2626; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 900; font-size: 0.55rem; display: flex; align-items: center; gap: 0.15rem;">
-                                            <span style="width: 4px; height: 4px; background: #dc2626; border-radius: 50%;"></span>
-                                            LIVE配信中
-                                        </div>
-                                    </div>
-
-                                    <!-- 右下の丸いプラスボタン -->
-                                    <div style="position: absolute; bottom: 50px; right: 12px; width: 40px; height: 40px; background: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 4px 10px rgba(37,99,235,0.4); cursor: pointer; z-index: 20;">
-                                        <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
-                                    </div>
-
-                                    <!-- ナビゲーションフッター -->
-                                    <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; color: #2563eb; font-weight: 700; flex-direction: column; gap: 0.1rem; z-index: 10;">
-                                        <i data-lucide="clipboard-list" style="width: 12px; height: 12px;"></i>
-                                        災害報告
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+            <div id="policy-content" class="policy-scroll">
+                <div style="text-align: center; color: var(--text-muted); font-weight: bold; padding: 2rem 0;">ポリシーを読み込み中...</div>
             </div>
-        </section>
 
+            <p style="font-size: 0.85rem; color: var(--accent); font-weight: 800; margin-top: 1rem;">
+                ※本システムに正しいパスワードで初めてログインした際にも、本ポリシーへの同意手続きが求められます。
+            </p>
+        </section>
 
     </div>
 
     <!-- フッター -->
     <footer>
         <p>Copyright © 2026 大村市消防団 田中哲也. All rights reserved.</p>
-        <p style="font-size: 0.75rem; max-width: 600px; margin: 0.5rem auto 0; line-height: 1.6; color: #94a3b8;">
+        <p style="font-size: 0.76rem; max-width: 640px; margin: 0.45rem auto 0; line-height: 1.6; color: #94a3b8;">
             本アプリおよび本マニュアルに関する一切の権利（著作権を含む）は、開発者（大村市消防団 田中哲也）に帰属します。無断での複製、転載、再配布を禁じます。
         </p>
     </footer>
 
     <script>
-        // タブ切り替えロジック
-        function switchTab(platform) {
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        // 4アプリ説明書タブ切り替え
+        function selectAppGuide(appId, btnElement) {
+            document.querySelectorAll('.app-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.app === appId);
+            });
+
+            const cards = {
+                live: document.getElementById('guide-live'),
+                firenavi: document.getElementById('guide-firenavi'),
+                search: document.getElementById('guide-search'),
+                link: document.getElementById('guide-link')
+            };
+
+            if (appId === 'all') {
+                Object.values(cards).forEach(card => {
+                    if (card) card.classList.add('active');
+                });
+            } else {
+                Object.entries(cards).forEach(([key, card]) => {
+                    if (card) card.classList.toggle('active', key === appId);
+                });
+            }
+        }
+
+        // クイックナビや早わかりカードから特定アプリの説明書へジャンプ
+        function jumpToApp(appId) {
+            selectAppGuide(appId);
+            const target = document.getElementById('guide-' + appId) || document.getElementById('manuals');
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // 導入方法（iOS / Android）タブ切り替え
+        function switchTab(platform, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.platform === platform);
+            });
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            
+
             if (platform === 'ios') {
-                event.currentTarget.classList.add('active');
                 document.getElementById('ios-steps').classList.add('active');
             } else if (platform === 'android') {
-                event.currentTarget.classList.add('active');
                 document.getElementById('android-steps').classList.add('active');
             }
         }
+
+        // URLワンタップコピー（クリップボードAPI＋フォールバック対応）
+        function copyAppUrl(url, btnElement) {
+            const showSuccess = () => {
+                if (!btnElement) return;
+                const originalHtml = btnElement.innerHTML;
+                btnElement.classList.add('copied');
+                btnElement.innerHTML = '✓ コピーしました';
+                setTimeout(() => {
+                    btnElement.classList.remove('copied');
+                    btnElement.innerHTML = originalHtml;
+                    if (typeof lucide !== 'undefined') lucide.createIcons();
+                }, 2000);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(showSuccess).catch(() => fallbackCopy(url, showSuccess));
+            } else {
+                fallbackCopy(url, showSuccess);
+            }
+        }
+
+        function fallbackCopy(text, onSuccess) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                onSuccess();
+            } catch (err) {
+                alert('URLをコピーできませんでした。手動でコピーしてください:\n' + text);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // URLパラメータまたはハッシュ指定がある場合に該当アプリを開く
+        (function applyInitialAppFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const appParam = params.get('app');
+            const hashApp = window.location.hash ? window.location.hash.replace('#', '') : '';
+            const validApps = ['live', 'firenavi', 'search', 'link', 'all'];
+            const targetApp = validApps.includes(appParam) ? appParam : (validApps.includes(hashApp) ? hashApp : null);
+            if (targetApp) {
+                selectAppGuide(targetApp);
+            }
+        })();
 
         // システム運用ポリシーの動的読み込み
         fetch('/security_policy.json')
@@ -1014,26 +1996,26 @@
             .then(data => {
                 const container = document.getElementById('policy-content');
                 if (!container) return;
-                
+
                 let html = '';
-                
+
                 data.sections.forEach(section => {
-                    html += `<div style="margin-bottom: 1.5rem;">`;
-                    html += `<h3 style="font-size: 1.15rem; font-weight: 900; color: var(--secondary); margin-bottom: 0.5rem; border-left: 4px solid var(--primary); padding-left: 0.6rem;">${section.title}</h3>`;
-                    
+                    html += `<div style="margin-bottom: 0.5rem;">`;
+                    html += `<h3 style="font-size: 1.05rem; font-weight: 900; color: var(--secondary); margin-bottom: 0.45rem; border-left: 4px solid var(--primary); padding-left: 0.6rem;">${section.title}</h3>`;
+
                     if (section.text) {
-                        html += `<p style="color: #475569; font-size: 0.9rem; line-height: 1.7; padding-left: 0.6rem; white-space: pre-wrap; margin: 0;">${section.text}</p>`;
+                        html += `<p style="color: #475569; font-size: 0.88rem; line-height: 1.7; padding-left: 0.6rem; white-space: pre-wrap; margin: 0;">${section.text}</p>`;
                     }
-                    
+
                     if (section.sub) {
-                        html += `<div style="padding-left: 0.6rem; display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.8rem;">`;
+                        html += `<div style="padding-left: 0.6rem; display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.65rem;">`;
                         section.sub.forEach(sub => {
                             html += `<div>`;
-                            html += `<h4 style="font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 0.2rem; margin-top: 0;">${sub.title}</h4>`;
-                            html += `<p style="color: #475569; font-size: 0.9rem; line-height: 1.7; margin: 0; white-space: pre-wrap;">${sub.text}</p>`;
-                            
+                            html += `<h4 style="font-size: 0.94rem; font-weight: 800; color: #1e293b; margin-bottom: 0.2rem; margin-top: 0;">${sub.title}</h4>`;
+                            html += `<p style="color: #475569; font-size: 0.88rem; line-height: 1.7; margin: 0; white-space: pre-wrap;">${sub.text}</p>`;
+
                             if (sub.bullets) {
-                                html += `<ul style="list-style-type: disc; padding-left: 1.2rem; color: #475569; font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.2rem; text-align: left; margin: 0.3rem 0 0 0;">`;
+                                html += `<ul style="list-style-type: disc; padding-left: 1.2rem; color: #475569; font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.2rem; text-align: left; margin: 0.3rem 0 0 0;">`;
                                 sub.bullets.forEach(b => {
                                     html += `<li>${b}</li>`;
                                 });
@@ -1043,9 +2025,9 @@
                         });
                         html += `</div>`;
                     }
-                    
+
                     if (section.bullets) {
-                        html += `<ul style="list-style-type: disc; padding-left: 1.8rem; color: #475569; font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.4rem; text-align: left; margin: 0.4rem 0 0 0;">`;
+                        html += `<ul style="list-style-type: disc; padding-left: 1.8rem; color: #475569; font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.35rem; text-align: left; margin: 0.4rem 0 0 0;">`;
                         section.bullets.forEach(b => {
                             const colonIdx = b.indexOf(':') > -1 ? b.indexOf(':') : b.indexOf('：');
                             if (colonIdx > -1) {
@@ -1056,10 +2038,10 @@
                         });
                         html += `</ul>`;
                     }
-                    
+
                     html += `</div>`;
                 });
-                
+
                 container.innerHTML = html;
             })
             .catch(err => {
@@ -1071,7 +2053,9 @@
             });
 
         // アイコンロード
-        lucide.createIcons();
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
     </script>
 </body>
 </html>
