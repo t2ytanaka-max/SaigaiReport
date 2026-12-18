@@ -753,10 +753,12 @@ export default function ReportForm() {
                 <section className="bg-white p-4 rounded-lg shadow-sm">
                     <label className="block text-sm font-bold text-gray-700 mb-2">位置情報 <span className="text-red-600 text-xs ml-1">自動マーキング 手動変更も可能</span></label>
                     <div className="h-64 md:h-80 rounded-md border border-gray-300 overflow-hidden relative z-0">
-                        <MapContainer center={[32.9036, 129.9585]} zoom={13} style={{ height: '100%', width: '100%' }}>
+                        <MapContainer center={[32.9036, 129.9585]} zoom={13} maxZoom={18} style={{ height: '100%', width: '100%' }}>
                             <TileLayer
                                 attribution={GSI_TILE_ATTRIBUTION}
                                 url={GSI_TILE_URL}
+                                maxZoom={18}
+                                maxNativeZoom={18}
                             />
                             <LocationMarker
                                 position={position}

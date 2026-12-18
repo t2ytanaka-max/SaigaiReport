@@ -4,13 +4,13 @@ import { Button } from '../components/ui/Button';
 import { getOutbox, deleteFromOutbox } from '../lib/db';
 import { db_fs } from '../lib/firebase';
 import { collection, query, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
-import { Trash2, MapPin, List, Map as MapIcon, Plus, Edit, Image as ImageIcon, Bell, BellOff, Video, ChevronRight, Clock, Info, Printer, TableProperties, FileSpreadsheet, ChevronLeft, PanelLeftClose, PanelLeftOpen, GripVertical, LayoutDashboard, UploadCloud, Download, CheckCircle2, WifiOff } from 'lucide-react';
+import { Trash2, MapPin, List, Map as MapIcon, Plus, Edit, Image as ImageIcon, Bell, BellOff, Video, ChevronRight, Clock, Info, Printer, TableProperties, FileSpreadsheet, ChevronLeft, PanelLeftClose, PanelLeftOpen, GripVertical, LayoutDashboard, UploadCloud, Download, CheckCircle2, WifiOff, X } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import LiveView from '../components/LiveView';
 import AppHeader from '../components/AppHeader';
-import { setupLocalLeafletIcons, GSI_TILE_URL, GSI_TILE_ATTRIBUTION, getCachedTileCount, downloadOmuraOfflineMap } from '../lib/offlineMap';
+import { setupLocalLeafletIcons, GSI_TILE_URL, GSI_TILE_ATTRIBUTION, getCachedTileCount, downloadOmuraOfflineMap, downloadAreaMaxDetailMap, clearOfflineMapCache } from '../lib/offlineMap';
 import { syncOutboxReports } from '../lib/sync';
 
 // オフラインでも動作するようローカル同梱のLeafletピン画像を使用
@@ -123,8 +123,14 @@ const CurrentLocationLayer = ({ hasReports }) => {
 /**
  * 地図コンテナのリサイズ追従とタイムライン選択時の自動フォーカスを制御するコンポーネント
  */
-const MapController = ({ resizeKey, focusLocation, markerRefs }) => {
+const MapController = ({ resizeKey, focusLocation, markerRefs, mapInstanceRef }) => {
     const map = useMap();
+
+    useEffect(() => {
+        if (mapInstanceRef) {
+            mapInstanceRef.current = map;
+        }
+    }, [map, mapInstanceRef]);
 
     useEffect(() => {
         const container = map.getContainer();
@@ -184,7 +190,11 @@ export default function ReportHistory() {
     const [cachedTileCount, setCachedTileCount] = useState(0);
     const [mapDownloadProgress, setMapDownloadProgress] = useState(null);
     const [mapDownloadMsg, setMapDownloadMsg] = useState('');
+    const [showOfflineMapMenu, setShowOfflineMapMenu] = useState(false);
+    const [downloadModeLabel, setDownloadModeLabel] = useState('');
     const currentServerDataRef = useRef([]);
+    const mapInstanceRef = useRef(null);
+    const mapAbortControllerRef = useRef(null);
     const splitContainerRef = useRef(null);
     const markerRefs = useRef({});
     const previousReportIds = useRef(new Set());
@@ -331,6 +341,9 @@ export default function ReportHistory() {
 
             return () => {
                 unsubscribe();
+                if (mapAbortControllerRef.current) {
+                    mapAbortControllerRef.current.abort();
+                }
                 window.removeEventListener('online', handleOnlineStatus);
                 window.removeEventListener('offline', handleOnlineStatus);
                 window.removeEventListener('saigai-outbox-updated', handleOutboxUpdated);
@@ -339,6 +352,9 @@ export default function ReportHistory() {
             console.error(err);
             setStatus('error');
             return () => {
+                if (mapAbortControllerRef.current) {
+                    mapAbortControllerRef.current.abort();
+                }
                 window.removeEventListener('online', handleOnlineStatus);
                 window.removeEventListener('offline', handleOnlineStatus);
                 window.removeEventListener('saigai-outbox-updated', handleOutboxUpdated);
@@ -430,27 +446,69 @@ export default function ReportHistory() {
         }
     };
 
-    // 大村市エリアのオフライン地図を事前ダウンロードする
-    const handleDownloadOfflineMap = async (e) => {
+    // 大村市全域（詳細）または現在地周辺の最大詳細地図を事前ダウンロードする
+    const startOfflineMapDownload = async (mode, e) => {
         if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
         if (mapDownloadProgress) return;
         if (typeof navigator !== 'undefined' && !navigator.onLine) {
             alert('オフラインのため地図をダウンロードできません。電波の良い場所で実行してください。');
             return;
         }
+        const controller = new AbortController();
+        mapAbortControllerRef.current = controller;
         setMapDownloadMsg('');
+        setDownloadModeLabel(mode === 'maxDetail' ? '周辺・最大詳細' : '大村市全域');
         setMapDownloadProgress({ completed: 0, total: 0 });
         try {
-            const result = await downloadOmuraOfflineMap((prog) => setMapDownloadProgress(prog));
+            let result;
+            if (mode === 'maxDetail') {
+                const center = mapInstanceRef.current
+                    ? mapInstanceRef.current.getCenter()
+                    : { lat: OMURA_CITY_CENTER[0], lng: OMURA_CITY_CENTER[1] };
+                result = await downloadAreaMaxDetailMap(
+                    center.lat,
+                    center.lng,
+                    (prog) => setMapDownloadProgress(prog),
+                    controller.signal
+                );
+            } else {
+                result = await downloadOmuraOfflineMap(
+                    (prog) => setMapDownloadProgress(prog),
+                    controller.signal
+                );
+            }
             setCachedTileCount(result.cachedCount);
-            setMapDownloadMsg(`大村市の地図（${result.cachedCount}枚）を端末に保存しました`);
+            if (result.cancelled) {
+                setMapDownloadMsg('地図の保存を中止しました');
+            } else {
+                setMapDownloadMsg(`保存完了（端末内の合計: ${result.cachedCount}枚）`);
+            }
             setTimeout(() => setMapDownloadMsg(''), 5000);
         } catch (err) {
             console.error('Offline map download error:', err);
             alert(err.message || 'オフライン地図の保存に失敗しました。');
         } finally {
+            mapAbortControllerRef.current = null;
             setMapDownloadProgress(null);
+            setDownloadModeLabel('');
         }
+    };
+
+    const handleCancelOfflineMap = (e) => {
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (mapAbortControllerRef.current) {
+            mapAbortControllerRef.current.abort();
+        }
+    };
+
+    const handleClearOfflineMap = async (e) => {
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (mapDownloadProgress) return;
+        if (!window.confirm('端末に保存したオフライン地図キャッシュを削除してもよろしいですか？')) return;
+        await clearOfflineMapCache();
+        setCachedTileCount(0);
+        setMapDownloadMsg('地図キャッシュを削除しました');
+        setTimeout(() => setMapDownloadMsg(''), 3000);
     };
 
     // CSV出力関数（BOM付きUTF-8でExcelが日本語を正しく読める）
@@ -714,13 +772,14 @@ export default function ReportHistory() {
 
     const renderMapView = () => (
         <div className="h-full w-full relative">
-            <MapContainer center={mapCenter} zoom={13} style={{ height: '100%', width: '100%' }}>
-                <TileLayer url={GSI_TILE_URL} attribution={GSI_TILE_ATTRIBUTION} />
+            <MapContainer center={mapCenter} zoom={13} maxZoom={18} style={{ height: '100%', width: '100%' }}>
+                <TileLayer url={GSI_TILE_URL} attribution={GSI_TILE_ATTRIBUTION} maxZoom={18} maxNativeZoom={18} />
                 <CurrentLocationLayer hasReports={hasLocationReports} />
                 <MapController
                     resizeKey={`${isTimelineOpen}-${Math.round(timelineWidth)}-${isDesktop}`}
                     focusLocation={focusLocation}
                     markerRefs={markerRefs}
+                    mapInstanceRef={mapInstanceRef}
                 />
                 {reports.map((item) => {
                     const report = item.data;
@@ -749,46 +808,134 @@ export default function ReportHistory() {
                 })}
             </MapContainer>
 
-            {/* 大村市オフライン地図 事前ダウンロードボタン（＋ボタンと重ならないよう右上へ配置） */}
-            <div className="absolute top-3 right-3 z-[500] flex flex-col items-end gap-1.5">
+            {/* オフライン地図保存メニュー（＋ボタンと重ならないよう右上へ配置） */}
+            <div
+                className="absolute top-3 right-3 z-[500] flex flex-col items-end gap-1.5"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+            >
                 <button
                     type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={handleDownloadOfflineMap}
-                    disabled={Boolean(mapDownloadProgress)}
+                    onClick={() => setShowOfflineMapMenu((prev) => !prev)}
                     className={`px-3 py-2 rounded-xl shadow-lg border text-xs font-black flex items-center gap-1.5 transition-all whitespace-nowrap ${
                         mapDownloadProgress
-                            ? 'bg-blue-600 text-white border-blue-500 cursor-wait'
+                            ? 'bg-blue-600 text-white border-blue-500'
                             : cachedTileCount > 0
                                 ? 'bg-white/95 hover:bg-emerald-50 text-emerald-800 border-emerald-300'
                                 : 'bg-white/95 hover:bg-orange-50 text-gray-900 border-gray-300'
                     }`}
-                    title="電波のある場所で事前に大村市全域の地図を端末に保存します"
+                    title="電波のある場所で事前にオフライン地図を端末に保存します"
                 >
                     {mapDownloadProgress ? (
                         <>
                             <Download size={14} className="animate-bounce" />
                             <span>
                                 {mapDownloadProgress.total > 0
-                                    ? `地図保存中 ${mapDownloadProgress.completed}/${mapDownloadProgress.total}`
+                                    ? `保存中 ${mapDownloadProgress.completed}/${mapDownloadProgress.total}`
                                     : '準備中...'}
                             </span>
                         </>
                     ) : cachedTileCount > 0 ? (
                         <>
                             <CheckCircle2 size={14} className="text-emerald-600" />
-                            <span>オフライン地図 保存済（{cachedTileCount}枚）</span>
+                            <span>オフライン地図（{cachedTileCount}枚）</span>
                         </>
                     ) : (
                         <>
                             <Download size={14} className="text-orange-600" />
-                            <span>オフライン地図を準備（大村市）</span>
+                            <span>オフライン地図を準備</span>
                         </>
                     )}
                 </button>
-                {mapDownloadMsg && (
+
+                {!showOfflineMapMenu && mapDownloadMsg && (
                     <div className="bg-emerald-600 text-white text-[11px] font-black px-3 py-1.5 rounded-xl shadow-lg">
                         {mapDownloadMsg}
+                    </div>
+                )}
+
+                {showOfflineMapMenu && (
+                    <div className="w-72 sm:w-80 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200 p-3.5 text-left space-y-2.5">
+                        <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                            <span className="text-xs font-black text-gray-900">オフライン地図の保存（国土地理院）</span>
+                            <button
+                                type="button"
+                                onClick={() => setShowOfflineMapMenu(false)}
+                                className="w-6 h-6 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600"
+                                title="閉じる"
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
+
+                        {mapDownloadProgress ? (
+                            <div className="space-y-2 py-1">
+                                <div className="flex justify-between text-[11px] font-black text-blue-700">
+                                    <span>{downloadModeLabel} 保存中...</span>
+                                    <span>
+                                        {mapDownloadProgress.completed} / {mapDownloadProgress.total || '...'} 枚
+                                    </span>
+                                </div>
+                                <div className="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
+                                    <div
+                                        className="h-full bg-blue-600 transition-all duration-200"
+                                        style={{
+                                            width: mapDownloadProgress.total > 0
+                                                ? `${Math.min(100, Math.round((mapDownloadProgress.completed / mapDownloadProgress.total) * 100))}%`
+                                                : '10%',
+                                        }}
+                                    />
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={handleCancelOfflineMap}
+                                    className="w-full py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-black transition-colors"
+                                >
+                                    保存を中止する
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="space-y-2">
+                                <button
+                                    type="button"
+                                    onClick={(e) => startOfflineMapDownload('omura', e)}
+                                    className="w-full text-left p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 transition-colors"
+                                >
+                                    <div className="text-xs font-black text-orange-900">① 大村市全域を保存（詳細・ズーム11〜16）</div>
+                                    <div className="text-[10px] font-bold text-orange-700 mt-0.5">道路・河川・町内レベルを一括保存（約1,300枚）</div>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={(e) => startOfflineMapDownload('maxDetail', e)}
+                                    className="w-full text-left p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors"
+                                >
+                                    <div className="text-xs font-black text-blue-900">② 今の画面周辺を最大詳細で保存（ズーム16〜18）</div>
+                                    <div className="text-[10px] font-bold text-blue-700 mt-0.5">家屋1軒・細い路地まで保存（中心から約2.5km四方）</div>
+                                </button>
+                                <p className="text-[10px] text-gray-500 font-bold leading-snug">
+                                    ※担当分団エリアを地図中央に映して②を押すと、最大詳細まで圏外で表示できます。
+                                </p>
+                            </div>
+                        )}
+
+                        {mapDownloadMsg && (
+                            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-black px-2.5 py-1.5 rounded-xl">
+                                {mapDownloadMsg}
+                            </div>
+                        )}
+
+                        <div className="flex items-center justify-between pt-1.5 border-t border-gray-100 text-[11px]">
+                            <span className="font-bold text-gray-600">端末保存済み：{cachedTileCount}枚</span>
+                            {cachedTileCount > 0 && !mapDownloadProgress && (
+                                <button
+                                    type="button"
+                                    onClick={handleClearOfflineMap}
+                                    className="text-red-600 font-bold hover:underline"
+                                >
+                                    キャッシュを削除
+                                </button>
+                            )}
+                        </div>
                     </div>
                 )}
             </div>

@@ -28,8 +28,8 @@ registerRoute(
         statuses: [0, 200],
       }),
       new ExpirationPlugin({
-        maxEntries: 2500,
-        maxAgeSeconds: 60 * 60 * 24 * 60, // 60日間保持
+        maxEntries: 10000,
+        maxAgeSeconds: 60 * 60 * 24 * 90, // 90日間保持
       }),
     ],
   })
