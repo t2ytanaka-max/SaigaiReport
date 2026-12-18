@@ -4,20 +4,17 @@ import { Button } from '../components/ui/Button';
 import { getOutbox, deleteFromOutbox } from '../lib/db';
 import { db_fs } from '../lib/firebase';
 import { collection, query, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
-import { Trash2, MapPin, List, Map as MapIcon, Plus, Edit, Image as ImageIcon, Bell, BellOff, Video, ChevronRight, Clock, Info, Printer, TableProperties, FileSpreadsheet, ChevronLeft, PanelLeftClose, PanelLeftOpen, GripVertical, LayoutDashboard } from 'lucide-react';
+import { Trash2, MapPin, List, Map as MapIcon, Plus, Edit, Image as ImageIcon, Bell, BellOff, Video, ChevronRight, Clock, Info, Printer, TableProperties, FileSpreadsheet, ChevronLeft, PanelLeftClose, PanelLeftOpen, GripVertical, LayoutDashboard, UploadCloud, Download, CheckCircle2, WifiOff } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import LiveView from '../components/LiveView';
 import AppHeader from '../components/AppHeader';
+import { setupLocalLeafletIcons, GSI_TILE_URL, GSI_TILE_ATTRIBUTION, getCachedTileCount, downloadOmuraOfflineMap } from '../lib/offlineMap';
+import { syncOutboxReports } from '../lib/sync';
 
-// Fix for default marker icon in React Leaflet
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-    iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-    iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-});
+// オフラインでも動作するようローカル同梱のLeafletピン画像を使用
+setupLocalLeafletIcons(L);
 
 // Reliable Image Component
 const RemoteImage = ({ src, alt, className, onClick, ...props }) => {
@@ -181,6 +178,13 @@ export default function ReportHistory() {
     const [isResizing, setIsResizing] = useState(false);
     const [selectedReportId, setSelectedReportId] = useState(null);
     const [focusLocation, setFocusLocation] = useState(null);
+    const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+    const [isSyncingOutbox, setIsSyncingOutbox] = useState(false);
+    const [syncNotice, setSyncNotice] = useState('');
+    const [cachedTileCount, setCachedTileCount] = useState(0);
+    const [mapDownloadProgress, setMapDownloadProgress] = useState(null);
+    const [mapDownloadMsg, setMapDownloadMsg] = useState('');
+    const currentServerDataRef = useRef([]);
     const splitContainerRef = useRef(null);
     const markerRefs = useRef({});
     const previousReportIds = useRef(new Set());
@@ -279,6 +283,31 @@ export default function ReportHistory() {
     useEffect(() => {
         setStatus('loading');
         let currentServerData = [];
+        // オフライン環境でも端末内の未送信データを即時表示する
+        refreshData(currentServerDataRef.current);
+        getCachedTileCount().then(setCachedTileCount);
+
+        const handleOnlineStatus = () => {
+            setIsOnline(typeof navigator !== 'undefined' ? navigator.onLine : true);
+        };
+
+        const handleOutboxUpdated = (e) => {
+            refreshData(currentServerDataRef.current);
+            const syncedCount = e?.detail?.synced || 0;
+            if (syncedCount > 0) {
+                setSyncNotice(`未送信の報告 ${syncedCount}件 をサーバーへ自動送信しました。`);
+                setTimeout(() => setSyncNotice(''), 5000);
+            }
+        };
+
+        window.addEventListener('online', handleOnlineStatus);
+        window.addEventListener('offline', handleOnlineStatus);
+        window.addEventListener('saigai-outbox-updated', handleOutboxUpdated);
+
+        if (typeof navigator !== 'undefined' && navigator.onLine) {
+            syncOutboxReports();
+        }
+
         try {
             const q = query(collection(db_fs, "reports"));
             const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -287,6 +316,7 @@ export default function ReportHistory() {
                     data: doc.data(),
                     source: 'server'
                 }));
+                currentServerDataRef.current = currentServerData;
                 refreshData(currentServerData);
             }, (error) => {
                 console.error("Firestore error:", error);
@@ -299,10 +329,20 @@ export default function ReportHistory() {
                 .then(data => setPolicyData(data))
                 .catch(err => console.error("Failed to load policy:", err));
 
-            return () => unsubscribe();
+            return () => {
+                unsubscribe();
+                window.removeEventListener('online', handleOnlineStatus);
+                window.removeEventListener('offline', handleOnlineStatus);
+                window.removeEventListener('saigai-outbox-updated', handleOutboxUpdated);
+            };
         } catch (err) {
             console.error(err);
             setStatus('error');
+            return () => {
+                window.removeEventListener('online', handleOnlineStatus);
+                window.removeEventListener('offline', handleOnlineStatus);
+                window.removeEventListener('saigai-outbox-updated', handleOutboxUpdated);
+            };
         }
     }, []);
 
@@ -359,6 +399,59 @@ export default function ReportHistory() {
         () => reports.some(r => r.data?.location?.lat && r.data?.location?.lng),
         [reports]
     );
+
+    const pendingCount = useMemo(
+        () => reports.filter(r => r.source === 'local').length,
+        [reports]
+    );
+
+    // 端末に溜まった未送信報告を手動で一括再送する
+    const handleManualSync = async () => {
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            alert('現在オフラインです。電波のある場所で再送してください。');
+            return;
+        }
+        if (isSyncingOutbox) return;
+        setIsSyncingOutbox(true);
+        try {
+            const res = await syncOutboxReports();
+            await refreshData(currentServerDataRef.current);
+            if (res.synced > 0) {
+                setSyncNotice(`未送信の報告 ${res.synced}件 を送信しました。`);
+                setTimeout(() => setSyncNotice(''), 5000);
+            } else if (res.failed > 0) {
+                alert('一部の報告の送信に失敗しました。電波状況をご確認の上、再度お試しください。');
+            }
+        } catch (err) {
+            console.error('Manual sync failed:', err);
+            alert('再送中にエラーが発生しました: ' + err.message);
+        } finally {
+            setIsSyncingOutbox(false);
+        }
+    };
+
+    // 大村市エリアのオフライン地図を事前ダウンロードする
+    const handleDownloadOfflineMap = async (e) => {
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (mapDownloadProgress) return;
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            alert('オフラインのため地図をダウンロードできません。電波の良い場所で実行してください。');
+            return;
+        }
+        setMapDownloadMsg('');
+        setMapDownloadProgress({ completed: 0, total: 0 });
+        try {
+            const result = await downloadOmuraOfflineMap((prog) => setMapDownloadProgress(prog));
+            setCachedTileCount(result.cachedCount);
+            setMapDownloadMsg(`大村市の地図（${result.cachedCount}枚）を端末に保存しました`);
+            setTimeout(() => setMapDownloadMsg(''), 5000);
+        } catch (err) {
+            console.error('Offline map download error:', err);
+            alert(err.message || 'オフライン地図の保存に失敗しました。');
+        } finally {
+            setMapDownloadProgress(null);
+        }
+    };
 
     // CSV出力関数（BOM付きUTF-8でExcelが日本語を正しく読める）
     // ※列の並びは印刷一覧表と同じ順番
@@ -420,19 +513,63 @@ export default function ReportHistory() {
     };
 
     const renderTimelineCards = () => {
+        const statusBanners = (
+            <>
+                {syncNotice && (
+                    <div className="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl px-4 py-3 text-xs font-black flex items-center gap-2 shadow-sm">
+                        <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+                        <span>{syncNotice}</span>
+                    </div>
+                )}
+                {pendingCount > 0 && (
+                    <div className="mb-3 bg-amber-50 border-2 border-amber-300 text-amber-950 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                            {isOnline ? (
+                                <UploadCloud size={20} className="text-amber-600 shrink-0 mt-0.5" />
+                            ) : (
+                                <WifiOff size={20} className="text-amber-700 shrink-0 mt-0.5" />
+                            )}
+                            <div className="min-w-0">
+                                <div className="text-xs font-black text-amber-900">
+                                    未送信の報告が {pendingCount}件 あります
+                                </div>
+                                <div className="text-[11px] font-bold text-amber-700 mt-0.5">
+                                    {isOnline ? 'サーバーへ送信できます' : '電波回復時に自動送信されます'}
+                                </div>
+                            </div>
+                        </div>
+                        {isOnline && (
+                            <button
+                                type="button"
+                                onClick={handleManualSync}
+                                disabled={isSyncingOutbox}
+                                className="shrink-0 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-black px-3.5 py-2 rounded-xl shadow-sm transition-colors whitespace-nowrap"
+                            >
+                                {isSyncingOutbox ? '送信中...' : '今すぐ再送'}
+                            </button>
+                        )}
+                    </div>
+                )}
+            </>
+        );
+
         if (reports.length === 0) {
             return (
-                <div className="flex flex-col items-center justify-center py-24 text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200 mt-4">
-                    <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                        <Info size={32} className="text-gray-300" />
+                <div>
+                    {statusBanners}
+                    <div className="flex flex-col items-center justify-center py-24 text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200 mt-4">
+                        <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+                            <Info size={32} className="text-gray-300" />
+                        </div>
+                        <p className="font-bold text-base">現在、報告はありません</p>
                     </div>
-                    <p className="font-bold text-base">現在、報告はありません</p>
                 </div>
             );
         }
 
         return (
             <div className="space-y-3">
+                {statusBanners}
                 {reports.map((item) => {
                     const report = item.data;
                     const statusColors = {
@@ -465,13 +602,20 @@ export default function ReportHistory() {
                                     });
                                 }
                             }}
-                            className={`bg-white rounded-2xl shadow-sm border overflow-hidden transition-all active:scale-[0.99] ${isDesktop && hasLoc ? 'cursor-pointer' : ''} ${isSelected ? 'ring-2 ring-blue-500 border-blue-400 bg-blue-50/20' : 'border-gray-100 hover:border-blue-100'}`}
+                            className={`bg-white rounded-2xl shadow-sm border overflow-hidden transition-all active:scale-[0.99] ${isDesktop && hasLoc ? 'cursor-pointer' : ''} ${isSelected ? 'ring-2 ring-blue-500 border-blue-400 bg-blue-50/20' : item.source === 'local' ? 'border-amber-300' : 'border-gray-100 hover:border-blue-100'}`}
                         >
                             {/* Status & Date Header (Restored but Larger) */}
-                            <div className="flex justify-between items-center px-4 py-2 bg-gray-50/80 border-b border-gray-100">
-                                <span className={`px-3 py-1 rounded-md text-xs font-black shadow-sm ${statusColors[report?.status] || 'bg-gray-200 text-gray-700'}`}>
-                                    {report?.status}
-                                </span>
+                            <div className="flex justify-between items-center gap-2 px-4 py-2 bg-gray-50/80 border-b border-gray-100">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className={`px-3 py-1 rounded-md text-xs font-black shadow-sm ${statusColors[report?.status] || 'bg-gray-200 text-gray-700'}`}>
+                                        {report?.status}
+                                    </span>
+                                    {item.source === 'local' && (
+                                        <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1 whitespace-nowrap">
+                                            <UploadCloud size={12} /> 未送信（端末保存）
+                                        </span>
+                                    )}
+                                </div>
                                 <div className="flex flex-col items-end gap-0.5">
                                     {report?.managementId && (
                                         <div className="text-[10px] font-mono font-black text-gray-500 bg-gray-100/80 px-1.5 py-0.5 rounded border border-gray-200">
@@ -569,40 +713,86 @@ export default function ReportHistory() {
     };
 
     const renderMapView = () => (
-        <MapContainer center={mapCenter} zoom={13} style={{ height: '100%', width: '100%' }}>
-            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
-            <CurrentLocationLayer hasReports={hasLocationReports} />
-            <MapController
-                resizeKey={`${isTimelineOpen}-${Math.round(timelineWidth)}-${isDesktop}`}
-                focusLocation={focusLocation}
-                markerRefs={markerRefs}
-            />
-            {reports.map((item) => {
-                const report = item.data;
-                if (!report?.location?.lat || !report?.location?.lng) return null;
-                return (
-                    <Marker
-                        key={item.id}
-                        ref={(el) => {
-                            if (el) markerRefs.current[item.id] = el;
-                            else delete markerRefs.current[item.id];
-                        }}
-                        position={[Number(report.location.lat), Number(report.location.lng)]}
-                        icon={createStatusIcon(report.status)}
-                    >
-                        <Popup>
-                            <div className="p-1 min-w-[180px]">
-                                <div className="text-[10px] font-black text-blue-600">{report.corp}</div>
-                                <div className="font-bold text-gray-900 mb-1">{report.category}</div>
-                                {report.photos?.[0] && <RemoteImage src={report.photos[0]} className="w-full h-20 object-cover rounded-lg mb-2 shadow-sm" />}
-                                <div className="text-xs font-bold text-gray-600 mb-2">{report.status}</div>
-                                <Link to="/report" state={{ reportData: { ...item.data, id: item.id } }} className="text-blue-600 text-xs font-bold underline">詳細を確認</Link>
-                            </div>
-                        </Popup>
-                    </Marker>
-                );
-            })}
-        </MapContainer>
+        <div className="h-full w-full relative">
+            <MapContainer center={mapCenter} zoom={13} style={{ height: '100%', width: '100%' }}>
+                <TileLayer url={GSI_TILE_URL} attribution={GSI_TILE_ATTRIBUTION} />
+                <CurrentLocationLayer hasReports={hasLocationReports} />
+                <MapController
+                    resizeKey={`${isTimelineOpen}-${Math.round(timelineWidth)}-${isDesktop}`}
+                    focusLocation={focusLocation}
+                    markerRefs={markerRefs}
+                />
+                {reports.map((item) => {
+                    const report = item.data;
+                    if (!report?.location?.lat || !report?.location?.lng) return null;
+                    return (
+                        <Marker
+                            key={item.id}
+                            ref={(el) => {
+                                if (el) markerRefs.current[item.id] = el;
+                                else delete markerRefs.current[item.id];
+                            }}
+                            position={[Number(report.location.lat), Number(report.location.lng)]}
+                            icon={createStatusIcon(report.status)}
+                        >
+                            <Popup>
+                                <div className="p-1 min-w-[180px]">
+                                    <div className="text-[10px] font-black text-blue-600">{report.corp}</div>
+                                    <div className="font-bold text-gray-900 mb-1">{report.category}</div>
+                                    {report.photos?.[0] && <RemoteImage src={report.photos[0]} className="w-full h-20 object-cover rounded-lg mb-2 shadow-sm" />}
+                                    <div className="text-xs font-bold text-gray-600 mb-2">{report.status}</div>
+                                    <Link to="/report" state={{ reportData: { ...item.data, id: item.id } }} className="text-blue-600 text-xs font-bold underline">詳細を確認</Link>
+                                </div>
+                            </Popup>
+                        </Marker>
+                    );
+                })}
+            </MapContainer>
+
+            {/* 大村市オフライン地図 事前ダウンロードボタン */}
+            <div className="absolute bottom-6 right-3 z-[500] flex flex-col items-end gap-1.5">
+                {mapDownloadMsg && (
+                    <div className="bg-emerald-600 text-white text-[11px] font-black px-3 py-1.5 rounded-xl shadow-lg">
+                        {mapDownloadMsg}
+                    </div>
+                )}
+                <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={handleDownloadOfflineMap}
+                    disabled={Boolean(mapDownloadProgress)}
+                    className={`px-3 py-2 rounded-xl shadow-lg border text-xs font-black flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                        mapDownloadProgress
+                            ? 'bg-blue-600 text-white border-blue-500 cursor-wait'
+                            : cachedTileCount > 0
+                                ? 'bg-white/95 hover:bg-emerald-50 text-emerald-800 border-emerald-300'
+                                : 'bg-white/95 hover:bg-orange-50 text-gray-900 border-gray-300'
+                    }`}
+                    title="電波のある場所で事前に大村市全域の地図を端末に保存します"
+                >
+                    {mapDownloadProgress ? (
+                        <>
+                            <Download size={14} className="animate-bounce" />
+                            <span>
+                                {mapDownloadProgress.total > 0
+                                    ? `地図保存中 ${mapDownloadProgress.completed}/${mapDownloadProgress.total}`
+                                    : '準備中...'}
+                            </span>
+                        </>
+                    ) : cachedTileCount > 0 ? (
+                        <>
+                            <CheckCircle2 size={14} className="text-emerald-600" />
+                            <span>オフライン地図 保存済（{cachedTileCount}枚）</span>
+                        </>
+                    ) : (
+                        <>
+                            <Download size={14} className="text-orange-600" />
+                            <span>オフライン地図を準備（大村市）</span>
+                        </>
+                    )}
+                </button>
+            </div>
+        </div>
     );
 
     const isDashboardMode = isDesktop && (viewMode === 'list' || viewMode === 'map');

@@ -1,5 +1,9 @@
 import { clientsClaim } from 'workbox-core';
 import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching';
+import { registerRoute } from 'workbox-routing';
+import { CacheFirst } from 'workbox-strategies';
+import { ExpirationPlugin } from 'workbox-expiration';
+import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 
 // 新しいバージョンのService Workerが公開されたら待機せず即座に有効化・適用する
 self.skipWaiting();
@@ -10,6 +14,26 @@ cleanupOutdatedCaches();
 
 // Vite PWA プラグインがビルド時にキャッシュ対象のファイルリストを注入します
 precacheAndRoute(self.__WB_MANIFEST);
+
+// 国土地理院地図タイルのオフラインキャッシュ設定（オンライン時表示分および事前取得分を端末へ保存）
+registerRoute(
+  ({ url }) => url.origin === 'https://cyberjapandata.gsi.go.jp' && url.pathname.startsWith('/xyz/'),
+  new CacheFirst({
+    cacheName: 'omura-gsi-map-tiles-v1',
+    matchOptions: {
+      ignoreVary: true,
+    },
+    plugins: [
+      new CacheableResponsePlugin({
+        statuses: [0, 200],
+      }),
+      new ExpirationPlugin({
+        maxEntries: 2500,
+        maxAgeSeconds: 60 * 60 * 24 * 60, // 60日間保持
+      }),
+    ],
+  })
+);
 
 // Firebase FCM ライブラリのインポート（バックグラウンド処理用）
 importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js');

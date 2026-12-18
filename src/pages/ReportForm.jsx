@@ -8,20 +8,14 @@ import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { clsx } from 'clsx';
-import { saveDraft, getDraft, clearDraft, addToOutbox, updateStatus, deleteFromOutbox } from '../lib/db';
+import { saveDraft, getDraft, clearDraft, addToOutbox, deleteFromOutbox } from '../lib/db';
 import { getMyDeviceId } from '../lib/notifications';
-import { db_fs, storage } from '../lib/firebase';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { setupLocalLeafletIcons, GSI_TILE_URL, GSI_TILE_ATTRIBUTION } from '../lib/offlineMap';
+import { uploadReportToFirebase } from '../lib/sync';
 import AppHeader from '../components/AppHeader';
 
-// Fix for default marker icon in React Leaflet
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-    iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-    iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-});
+// オフラインでも動作するようローカル同梱のLeafletピン画像を使用
+setupLocalLeafletIcons(L);
 
 function LocationMarker({ position, setPosition, isEditMode }) {
     const map = useMapEvents({
@@ -461,43 +455,7 @@ export default function ReportForm() {
             // 2. Try to sync immediately if online
             if (navigator.onLine) {
                 try {
-                    // Firebase Upload Logic
-                    const reportId = id;
-                    const updatedPhotos = [];
-
-                    // 2a. Upload Photos to Firebase Storage
-                    if (finalFormData.photos && finalFormData.photos.length > 0) {
-                        for (let i = 0; i < finalFormData.photos.length; i++) {
-                            const photoStr = finalFormData.photos[i];
-                            // Only upload if it's base64 data
-                            if (photoStr.startsWith('data:')) {
-                                const photoRef = ref(storage, `photos/${reportId}/${Date.now()}_${i}.jpg`);
-                                await uploadString(photoRef, photoStr, 'data_url');
-                                const downloadURL = await getDownloadURL(photoRef);
-                                updatedPhotos.push(downloadURL);
-                            } else {
-                                // Already a URL (e.g. from existing photos in Edit mode)
-                                updatedPhotos.push(photoStr);
-                            }
-                        }
-                    }
-
-                    // 2b. Save Report to Firestore
-                    // 【重要】Firestoreに保存できない生データや隠れた特殊オブジェクトを確実に排除する
-                    // JSON化して戻すことで、純粋なJavaScriptオブジェクト（POJO）に強制変換します
-                    const { photos_camera, photos_library, ...finalCleanData } = JSON.parse(JSON.stringify(finalFormData));
-
-                    const firestoreData = {
-                        ...finalCleanData,
-                        photos: updatedPhotos,
-                        timestamp: Date.now(),
-                        deviceId: getMyDeviceId(),
-                        updated_at: serverTimestamp(),
-                    };
-
-                    if (!db_fs) throw new Error("Firebaseが初期化されていません。");
-
-                    await setDoc(doc(db_fs, "reports", reportId), firestoreData);
+                    await uploadReportToFirebase(id, finalFormData);
 
                     // Mark as synced by deleting from temporary local outbox
                     if (id) {
@@ -506,10 +464,10 @@ export default function ReportForm() {
                     alert('サーバー（Firebase）へ送信が完了しました！');
                 } catch (e) {
                     console.error("Firebase Sync failed", e);
-                    alert('通信トラブルのためサーバー送信に失敗しましたが、端末（履歴）には保存されました。電波の良い場所で再試行してください。\nエラー内容: ' + e.message);
+                    alert('通信トラブルのためサーバー送信に失敗しましたが、端末（履歴）には保存されました。電波の良い場所で自動または手動で再送されます。\nエラー内容: ' + e.message);
                 }
             } else {
-                alert('オフラインのため送信キューに保存しました。通信回復時に再送してください。');
+                alert('オフラインのため端末の送信待ちに保存しました。電波が回復すると自動でサーバーへ送信されます。');
             }
 
             await clearDraft(); // Clear the draft
@@ -795,10 +753,10 @@ export default function ReportForm() {
                 <section className="bg-white p-4 rounded-lg shadow-sm">
                     <label className="block text-sm font-bold text-gray-700 mb-2">位置情報 <span className="text-red-600 text-xs ml-1">自動マーキング 手動変更も可能</span></label>
                     <div className="h-64 md:h-80 rounded-md border border-gray-300 overflow-hidden relative z-0">
-                        <MapContainer center={[35.6895, 139.6917]} zoom={13} style={{ height: '100%', width: '100%' }}>
+                        <MapContainer center={[32.9036, 129.9585]} zoom={13} style={{ height: '100%', width: '100%' }}>
                             <TileLayer
-                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                attribution={GSI_TILE_ATTRIBUTION}
+                                url={GSI_TILE_URL}
                             />
                             <LocationMarker
                                 position={position}
