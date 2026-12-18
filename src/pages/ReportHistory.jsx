@@ -749,13 +749,8 @@ export default function ReportHistory() {
                 })}
             </MapContainer>
 
-            {/* 大村市オフライン地図 事前ダウンロードボタン */}
-            <div className="absolute bottom-6 right-3 z-[500] flex flex-col items-end gap-1.5">
-                {mapDownloadMsg && (
-                    <div className="bg-emerald-600 text-white text-[11px] font-black px-3 py-1.5 rounded-xl shadow-lg">
-                        {mapDownloadMsg}
-                    </div>
-                )}
+            {/* 大村市オフライン地図 事前ダウンロードボタン（＋ボタンと重ならないよう右上へ配置） */}
+            <div className="absolute top-3 right-3 z-[500] flex flex-col items-end gap-1.5">
                 <button
                     type="button"
                     onPointerDown={(e) => e.stopPropagation()}
@@ -791,14 +786,20 @@ export default function ReportHistory() {
                         </>
                     )}
                 </button>
+                {mapDownloadMsg && (
+                    <div className="bg-emerald-600 text-white text-[11px] font-black px-3 py-1.5 rounded-xl shadow-lg">
+                        {mapDownloadMsg}
+                    </div>
+                )}
             </div>
         </div>
     );
 
     const isDashboardMode = isDesktop && (viewMode === 'list' || viewMode === 'map');
+    const isMobileMapMode = !isDesktop && viewMode === 'map';
 
     return (
-        <div className={`mx-auto bg-gray-50 print:bg-white print:max-w-none print:w-full print:h-auto print:overflow-visible print:pb-0 relative font-sans ${isDashboardMode ? 'w-full h-screen overflow-hidden flex flex-col' : isDesktop ? 'w-full min-h-screen flex flex-col pb-6' : 'max-w-md min-h-screen pb-24'}`}>
+        <div className={`mx-auto bg-gray-50 print:bg-white print:max-w-none print:w-full print:h-auto print:overflow-visible print:pb-0 relative font-sans ${isDashboardMode ? 'w-full h-screen overflow-hidden flex flex-col' : isMobileMapMode ? 'max-w-md w-full h-[100dvh] overflow-hidden flex flex-col pb-0' : isDesktop ? 'w-full min-h-screen flex flex-col pb-6' : 'max-w-md min-h-screen pb-8'}`}>
             {/* Header */}
             {isDesktop ? (
                 <AppHeader
@@ -865,7 +866,7 @@ export default function ReportHistory() {
             )}
 
             {/* Main Content */}
-            <main className={isDashboardMode ? 'flex-1 min-h-0 flex overflow-hidden p-0' : isDesktop ? 'px-6 py-4 print:p-0 flex-1' : 'px-4 pt-4 print:p-0'}>
+            <main className={isDashboardMode || isMobileMapMode ? 'flex-1 min-h-0 flex overflow-hidden p-0' : isDesktop ? 'px-6 py-4 print:p-0 flex-1' : 'px-3 pt-3 print:p-0'}>
                 {isDashboardMode ? (
                     <div ref={splitContainerRef} className="flex w-full h-full overflow-hidden relative bg-gray-100">
                         {/* 左側：タイムラインパネル */}
@@ -933,7 +934,7 @@ export default function ReportHistory() {
                 ) : viewMode === 'list' ? (
                     renderTimelineCards()
                 ) : viewMode === 'map' ? (
-                    <div className="h-[calc(100vh-200px)] w-full rounded-3xl overflow-hidden shadow-2xl border-4 border-white relative z-0">
+                    <div className="w-full h-full relative z-0">
                         {renderMapView()}
                     </div>
                 ) : viewMode === 'table' ? (
@@ -1023,24 +1024,11 @@ export default function ReportHistory() {
 
             {/* FAB (スマホ表示のみ) */}
             {!isDesktop && (
-                <Link to="/report" className="fixed bottom-28 right-6 z-[200]">
+                <Link to="/report" className="fixed bottom-6 right-5 z-[600]">
                     <button className="bg-red-600 hover:bg-red-700 text-white rounded-2xl w-16 h-16 flex items-center justify-center shadow-2xl transition-transform active:scale-90 ring-4 ring-white">
                         <Plus size={36} strokeWidth={3} />
                     </button>
                 </Link>
-            )}
-
-            {/* Bottom Menu Label (スマホ表示のみ) */}
-            {!isDesktop && (
-                <footer className="fixed bottom-0 left-0 right-0 h-20 bg-white border-t border-gray-100 flex items-center justify-center z-[150]">
-                    <div className="flex flex-col items-center">
-                        <div className="w-10 h-1bg-gray-100 rounded-full mb-3"></div>
-                        <div className="flex flex-col items-center text-blue-600 font-black">
-                            <List size={26} />
-                            <span className="text-xs mt-1 tracking-tighter">タイムラインを表示中</span>
-                        </div>
-                    </div>
-                </footer>
             )}
 
             {/* Fullscreen Image Overlay */}
@@ -1055,8 +1043,8 @@ export default function ReportHistory() {
                 </div>
             )}
             {/* Footer with Version Indicator */}
-            {isDashboardMode ? (
-                <footer className="py-2 px-6 border-t border-gray-200 bg-white flex items-center justify-between text-[11px] shrink-0">
+            {isDashboardMode || isMobileMapMode ? (
+                <footer className={`border-t border-gray-200 bg-white flex items-center justify-between shrink-0 ${isMobileMapMode ? 'py-1.5 px-3 text-[10px]' : 'py-2 px-6 text-[11px]'}`}>
                     <div className="flex items-center gap-3">
                         <span className="font-black text-gray-900 tracking-widest">SYSTEM VERSION: V3.0.0</span>
                         <button
@@ -1066,12 +1054,12 @@ export default function ReportHistory() {
                             システム運用ポリシー
                         </button>
                     </div>
-                    <div className="text-[10px] text-gray-700 font-bold">
+                    <div className="hidden md:block text-[10px] text-gray-700 font-bold">
                         Copyright &copy; 2026 大村市消防団 田中哲也. All rights reserved.
                     </div>
                 </footer>
             ) : (
-                <footer className={`mt-8 ${isDesktop ? 'mb-8' : 'mb-24'} py-8 border-t border-gray-100 flex flex-col items-center gap-2 px-4`}>
+                <footer className={`mt-8 ${isDesktop ? 'mb-8' : 'mb-12'} py-8 border-t border-gray-100 flex flex-col items-center gap-2 px-4`}>
                     <div className="flex items-center gap-2 text-gray-900">
                         <div className="w-6 h-px bg-gray-300"></div>
                         <span className="text-[10px] font-black uppercase tracking-[0.2em]">Fire Corps Report System</span>
