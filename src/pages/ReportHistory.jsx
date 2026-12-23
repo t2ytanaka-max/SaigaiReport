@@ -5,12 +5,13 @@ import { getOutbox, deleteFromOutbox } from '../lib/db';
 import { db_fs } from '../lib/firebase';
 import { collection, query, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
 import { Trash2, MapPin, List, Map as MapIcon, Plus, Edit, Image as ImageIcon, Bell, BellOff, Video, ChevronRight, Clock, Info, Printer, TableProperties, FileSpreadsheet, ChevronLeft, PanelLeftClose, PanelLeftOpen, GripVertical, LayoutDashboard, UploadCloud, Download, CheckCircle2, WifiOff, X } from 'lucide-react';
-import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet';
+import { MapContainer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import LiveView from '../components/LiveView';
 import AppHeader from '../components/AppHeader';
-import { setupLocalLeafletIcons, GSI_TILE_URL, GSI_TILE_ATTRIBUTION, getCachedTileCount, downloadOmuraOfflineMap, downloadAreaMaxDetailMap, clearOfflineMapCache } from '../lib/offlineMap';
+import OfflineGsiTileLayer from '../components/OfflineGsiTileLayer';
+import { setupLocalLeafletIcons, getCachedTileCount, downloadOmuraOfflineMap, downloadAreaMaxDetailMap, clearOfflineMapCache } from '../lib/offlineMap';
 import { syncOutboxReports } from '../lib/sync';
 
 // オフラインでも動作するようローカル同梱のLeafletピン画像を使用
@@ -773,7 +774,7 @@ export default function ReportHistory() {
     const renderMapView = () => (
         <div className="h-full w-full relative">
             <MapContainer center={mapCenter} zoom={13} maxZoom={18} style={{ height: '100%', width: '100%' }}>
-                <TileLayer url={GSI_TILE_URL} attribution={GSI_TILE_ATTRIBUTION} maxZoom={18} maxNativeZoom={18} />
+                <OfflineGsiTileLayer />
                 <CurrentLocationLayer hasReports={hasLocationReports} />
                 <MapController
                     resizeKey={`${isTimelineOpen}-${Math.round(timelineWidth)}-${isDesktop}`}
@@ -901,8 +902,8 @@ export default function ReportHistory() {
                                     onClick={(e) => startOfflineMapDownload('omura', e)}
                                     className="w-full text-left p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 transition-colors"
                                 >
-                                    <div className="text-xs font-black text-orange-900">① 大村市全域を保存（詳細・ズーム11〜16）</div>
-                                    <div className="text-[10px] font-bold text-orange-700 mt-0.5">道路・河川・町内レベルを一括保存（約1,300枚）</div>
+                                    <div className="text-xs font-black text-orange-900">① 大村市全域を保存（おすすめ・ズーム11〜16）</div>
+                                    <div className="text-[10px] font-bold text-orange-700 mt-0.5">約30MB・約30秒で全域保存。圏外で最大拡大しても白抜けせず表示されます</div>
                                 </button>
                                 <button
                                     type="button"

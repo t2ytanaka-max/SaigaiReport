@@ -4,15 +4,16 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { clsx } from 'clsx';
 import { saveDraft, getDraft, clearDraft, addToOutbox, deleteFromOutbox } from '../lib/db';
 import { getMyDeviceId } from '../lib/notifications';
-import { setupLocalLeafletIcons, GSI_TILE_URL, GSI_TILE_ATTRIBUTION } from '../lib/offlineMap';
+import { setupLocalLeafletIcons } from '../lib/offlineMap';
 import { uploadReportToFirebase } from '../lib/sync';
 import AppHeader from '../components/AppHeader';
+import OfflineGsiTileLayer from '../components/OfflineGsiTileLayer';
 
 // オフラインでも動作するようローカル同梱のLeafletピン画像を使用
 setupLocalLeafletIcons(L);
@@ -754,12 +755,7 @@ export default function ReportForm() {
                     <label className="block text-sm font-bold text-gray-700 mb-2">位置情報 <span className="text-red-600 text-xs ml-1">自動マーキング 手動変更も可能</span></label>
                     <div className="h-64 md:h-80 rounded-md border border-gray-300 overflow-hidden relative z-0">
                         <MapContainer center={[32.9036, 129.9585]} zoom={13} maxZoom={18} style={{ height: '100%', width: '100%' }}>
-                            <TileLayer
-                                attribution={GSI_TILE_ATTRIBUTION}
-                                url={GSI_TILE_URL}
-                                maxZoom={18}
-                                maxNativeZoom={18}
-                            />
+                            <OfflineGsiTileLayer />
                             <LocationMarker
                                 position={position}
                                 setPosition={setPosition}
