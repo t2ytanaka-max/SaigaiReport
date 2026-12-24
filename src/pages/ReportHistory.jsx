@@ -13,6 +13,7 @@ import AppHeader from '../components/AppHeader';
 import OfflineGsiTileLayer from '../components/OfflineGsiTileLayer';
 import { setupLocalLeafletIcons, getCachedTileCount, downloadOmuraOfflineMap, downloadAreaMaxDetailMap, clearOfflineMapCache } from '../lib/offlineMap';
 import { syncOutboxReports } from '../lib/sync';
+import { getMyDeviceId } from '../lib/notifications';
 
 // オフラインでも動作するようローカル同梱のLeafletピン画像を使用
 setupLocalLeafletIcons(L);
@@ -200,6 +201,7 @@ export default function ReportHistory() {
     const markerRefs = useRef({});
     const previousReportIds = useRef(new Set());
     const isFirstLoad = useRef(true);
+    const hasServerLoadedRef = useRef(false);
 
     // 画面幅がパソコンサイズ（768px以上）かをリアルタイムに監視
     useEffect(() => {
@@ -311,13 +313,23 @@ export default function ReportHistory() {
             }
         };
 
+        const handleSwitchView = (e) => {
+            const nextView = e?.detail?.viewMode;
+            if (nextView && ['list', 'map', 'live', 'table'].includes(nextView)) {
+                setViewMode(nextView);
+            }
+        };
+
         window.addEventListener('online', handleOnlineStatus);
         window.addEventListener('offline', handleOnlineStatus);
         window.addEventListener('saigai-outbox-updated', handleOutboxUpdated);
+        window.addEventListener('saigai-switch-view', handleSwitchView);
 
         if (typeof navigator !== 'undefined' && navigator.onLine) {
             syncOutboxReports();
         }
+
+        const myDeviceId = getMyDeviceId();
 
         try {
             const q = query(collection(db_fs, "reports"));
@@ -327,6 +339,31 @@ export default function ReportHistory() {
                     data: doc.data(),
                     source: 'server'
                 }));
+
+                // 初回ロード以降の他端末からの新着報告を検知し、音＋ポップアップ通知を発火する
+                if (!hasServerLoadedRef.current) {
+                    previousReportIds.current = new Set(currentServerData.map(r => r.id));
+                    hasServerLoadedRef.current = true;
+                } else {
+                    const newReports = currentServerData.filter(
+                        r => !previousReportIds.current.has(r.id) && r.data?.deviceId !== myDeviceId
+                    );
+                    newReports.forEach((r) => {
+                        const memoLine = r.data?.memo ? `\n${r.data.memo}` : '';
+                        window.dispatchEvent(
+                            new CustomEvent('saigai-foreground-alert', {
+                                detail: {
+                                    id: `report:${r.id}`,
+                                    type: 'report',
+                                    title: `🚨災害情報: ${r.data?.corp || '消防団'}より報告`,
+                                    body: `${r.data?.category || '新規報告'}${memoLine}`,
+                                },
+                            })
+                        );
+                    });
+                    previousReportIds.current = new Set(currentServerData.map(r => r.id));
+                }
+
                 currentServerDataRef.current = currentServerData;
                 refreshData(currentServerData);
             }, (error) => {
@@ -348,6 +385,7 @@ export default function ReportHistory() {
                 window.removeEventListener('online', handleOnlineStatus);
                 window.removeEventListener('offline', handleOnlineStatus);
                 window.removeEventListener('saigai-outbox-updated', handleOutboxUpdated);
+                window.removeEventListener('saigai-switch-view', handleSwitchView);
             };
         } catch (err) {
             console.error(err);
@@ -359,23 +397,14 @@ export default function ReportHistory() {
                 window.removeEventListener('online', handleOnlineStatus);
                 window.removeEventListener('offline', handleOnlineStatus);
                 window.removeEventListener('saigai-outbox-updated', handleOutboxUpdated);
+                window.removeEventListener('saigai-switch-view', handleSwitchView);
             };
         }
     }, []);
 
 
-    const detectChangesAndNotify = (newReports) => {
-        if (isFirstLoad.current) {
-            isFirstLoad.current = false;
-            previousReportIds.current = new Set(newReports.map(r => r.id));
-            return;
-        }
-        const currentIds = new Set(newReports.map(r => r.id));
-        const hasNewReports = newReports.some(r => !previousReportIds.current.has(r.id));
-        if (hasNewReports) {
-            // 通知は NotificationManager が行います
-        }
-        previousReportIds.current = currentIds;
+    const detectChangesAndNotify = () => {
+        // 新着報告通知は onSnapshot 内（hasServerLoadedRef ガード付き）で一元実行する
     };
 
 
