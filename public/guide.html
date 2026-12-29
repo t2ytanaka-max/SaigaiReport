@@ -19,6 +19,17 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- LINE内ブラウザで開かれた場合は自動で標準ブラウザ（Safari / Chrome）へ切り替え -->
+    <script>
+        if (/Line/i.test(navigator.userAgent) && !window.location.search.includes('openExternalBrowser=1')) {
+            try {
+                const nextUrl = new URL(window.location.href);
+                nextUrl.searchParams.set('openExternalBrowser', '1');
+                window.location.replace(nextUrl.toString());
+            } catch (e) {}
+        }
+    </script>
+
     <style>
         :root {
             --primary: #ea580c;
@@ -1112,6 +1123,60 @@
             margin-bottom: 0.45rem;
         }
 
+        /* LINE内ブラウザ警告バナー（通常時は非表示） */
+        .line-browser-banner {
+            display: none;
+            background: #dc2626;
+            color: #ffffff;
+            padding: 0.9rem 1rem;
+            border-bottom: 3px solid #991b1b;
+            box-shadow: 0 4px 12px rgba(153, 27, 27, 0.35);
+            position: relative;
+            z-index: 300;
+        }
+
+        .line-browser-banner-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            font-size: 0.85rem;
+        }
+
+        .line-browser-banner-title {
+            font-weight: 900;
+            font-size: 0.95rem;
+            line-height: 1.35;
+        }
+
+        .line-browser-banner-text {
+            font-weight: 700;
+            line-height: 1.5;
+            color: #fee2e2;
+        }
+
+        .line-browser-banner-btn {
+            align-self: flex-start;
+            background: #ffffff;
+            color: #b91c1c;
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem 0.95rem;
+            font-size: 0.82rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .line-browser-banner-btn.copied {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
@@ -1135,6 +1200,19 @@
     </style>
 </head>
 <body>
+
+    <!-- LINE内ブラウザで開かれた場合のみ表示される案内バナー -->
+    <div id="line-browser-banner" class="line-browser-banner" role="alert">
+        <div class="line-browser-banner-inner">
+            <div class="line-browser-banner-title">⚠️ 現在「LINE内の簡易ブラウザ」で開いています</div>
+            <p class="line-browser-banner-text">
+                このままではアプリ（カメラ・GPS・通知等）が正しく動作しません。画面右下のメニュー（共有マーク／︙）から「デフォルトのブラウザで開く（Safari / Chrome）」を押してからご利用ください。
+            </p>
+            <button type="button" class="line-browser-banner-btn" onclick="copyAppUrl('https://saigaireport.pages.dev/guide.html', this)">
+                <i data-lucide="copy" style="width: 14px; height: 14px;"></i> この説明書のURLをコピー
+            </button>
+        </div>
+    </div>
 
     <!-- 総合トップヘッダー -->
     <header class="hero-header">
@@ -1205,7 +1283,7 @@
                         <button type="button" class="btn-overview primary" onclick="jumpToApp('live')">
                             <i data-lucide="book-open" style="width: 15px; height: 15px;"></i> 説明書を見る
                         </button>
-                        <a href="https://saigaireport.pages.dev" target="_blank" rel="noopener noreferrer" class="btn-overview outline">
+                        <a href="https://saigaireport.pages.dev/?openExternalBrowser=1" target="_blank" rel="noopener noreferrer" class="btn-overview outline js-app-open-link">
                             <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> 開く
                         </a>
                     </div>
@@ -1227,7 +1305,7 @@
                         <button type="button" class="btn-overview primary" onclick="jumpToApp('firenavi')">
                             <i data-lucide="book-open" style="width: 15px; height: 15px;"></i> 説明書を見る
                         </button>
-                        <a href="https://firenavi-omura.web.app/" target="_blank" rel="noopener noreferrer" class="btn-overview outline">
+                        <a href="https://firenavi-omura.web.app/?openExternalBrowser=1" target="_blank" rel="noopener noreferrer" class="btn-overview outline js-app-open-link">
                             <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> 開く
                         </a>
                     </div>
@@ -1249,7 +1327,7 @@
                         <button type="button" class="btn-overview primary" onclick="jumpToApp('search')">
                             <i data-lucide="book-open" style="width: 15px; height: 15px;"></i> 説明書を見る
                         </button>
-                        <a href="https://search-omura-app.pages.dev/" target="_blank" rel="noopener noreferrer" class="btn-overview outline">
+                        <a href="https://search-omura-app.pages.dev/?openExternalBrowser=1" target="_blank" rel="noopener noreferrer" class="btn-overview outline js-app-open-link">
                             <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> 開く
                         </a>
                     </div>
@@ -1271,7 +1349,7 @@
                         <button type="button" class="btn-overview primary" onclick="jumpToApp('link')">
                             <i data-lucide="book-open" style="width: 15px; height: 15px;"></i> 説明書を見る
                         </button>
-                        <a href="https://t2ytanaka-max.github.io/Link-omura/" target="_blank" rel="noopener noreferrer" class="btn-overview outline">
+                        <a href="https://t2ytanaka-max.github.io/Link-omura/?openExternalBrowser=1" target="_blank" rel="noopener noreferrer" class="btn-overview outline js-app-open-link">
                             <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> 開く
                         </a>
                     </div>
@@ -1332,7 +1410,7 @@
                             <span class="url-code">https://saigaireport.pages.dev</span>
                         </div>
                         <div class="url-actions">
-                            <a href="https://saigaireport.pages.dev" target="_blank" rel="noopener noreferrer" class="btn-action btn-open">
+                            <a href="https://saigaireport.pages.dev/?openExternalBrowser=1" target="_blank" rel="noopener noreferrer" class="btn-action btn-open js-app-open-link">
                                 <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> アプリを開く
                             </a>
                             <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://saigaireport.pages.dev', this)">
@@ -1443,7 +1521,7 @@
                             <span class="url-code">https://firenavi-omura.web.app/</span>
                         </div>
                         <div class="url-actions">
-                            <a href="https://firenavi-omura.web.app/" target="_blank" rel="noopener noreferrer" class="btn-action btn-open">
+                            <a href="https://firenavi-omura.web.app/?openExternalBrowser=1" target="_blank" rel="noopener noreferrer" class="btn-action btn-open js-app-open-link">
                                 <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> アプリを開く
                             </a>
                             <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://firenavi-omura.web.app/', this)">
@@ -1553,7 +1631,7 @@
                             <span class="url-code">https://search-omura-app.pages.dev/</span>
                         </div>
                         <div class="url-actions">
-                            <a href="https://search-omura-app.pages.dev/" target="_blank" rel="noopener noreferrer" class="btn-action btn-open">
+                            <a href="https://search-omura-app.pages.dev/?openExternalBrowser=1" target="_blank" rel="noopener noreferrer" class="btn-action btn-open js-app-open-link">
                                 <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> アプリを開く
                             </a>
                             <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://search-omura-app.pages.dev/', this)">
@@ -1661,7 +1739,7 @@
                             <span class="url-code">https://t2ytanaka-max.github.io/Link-omura/</span>
                         </div>
                         <div class="url-actions">
-                            <a href="https://t2ytanaka-max.github.io/Link-omura/" target="_blank" rel="noopener noreferrer" class="btn-action btn-open">
+                            <a href="https://t2ytanaka-max.github.io/Link-omura/?openExternalBrowser=1" target="_blank" rel="noopener noreferrer" class="btn-action btn-open js-app-open-link">
                                 <i data-lucide="external-link" style="width: 15px; height: 15px;"></i> アプリを開く
                             </a>
                             <button type="button" class="btn-action btn-copy" onclick="copyAppUrl('https://t2ytanaka-max.github.io/Link-omura/', this)">
@@ -2051,6 +2129,20 @@
                     container.innerHTML = '<div style="text-align: center; color: #ef4444; font-weight: bold; padding: 2rem 0;">システム運用ポリシーの読み込みに失敗しました。</div>';
                 }
             });
+
+        // LINE内ブラウザ検知時の案内バナー表示とリンク動作調整
+        (function setupLineBrowserNotice() {
+            if (/Line/i.test(navigator.userAgent)) {
+                const banner = document.getElementById('line-browser-banner');
+                if (banner) {
+                    banner.style.display = 'block';
+                }
+                // LINE内ブラウザ上では同一タブ遷移の方が外部ブラウザ起動が効きやすいためtarget属性を外す
+                document.querySelectorAll('.js-app-open-link').forEach(link => {
+                    link.removeAttribute('target');
+                });
+            }
+        })();
 
         // アイコンロード
         if (typeof lucide !== 'undefined') {
