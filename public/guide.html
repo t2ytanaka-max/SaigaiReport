@@ -763,7 +763,8 @@
 
         /* 統一スマホ画面モック */
         .phone-mockup {
-            width: 270px;
+            width: 288px;
+            max-width: 100%;
             margin: 0 auto;
             background: #0f172a;
             border-radius: 30px;
@@ -778,8 +779,9 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            min-height: 340px;
+            min-height: 455px;
             border: 1px solid #cbd5e1;
+            position: relative;
         }
 
         .mock-header {
@@ -789,6 +791,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 0.35rem;
+            flex-shrink: 0;
         }
 
         .mock-header-left {
@@ -822,6 +825,7 @@
             display: inline-flex;
             align-items: center;
             gap: 0.2rem;
+            white-space: nowrap;
         }
 
         .mock-online::before {
@@ -832,65 +836,887 @@
             background: #34d399;
         }
 
-        .mock-body {
+        /* =========================================================
+           [1] Live 大村市消防団：タイムライン実画面略図
+        ========================================================= */
+        .mock-live-body {
             flex: 1;
-            padding: 0.65rem;
+            background: #ffffff;
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
-            font-size: 0.68rem;
-        }
-
-        .mock-card {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 0.55rem;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-        }
-
-        .mock-pill-row {
-            display: flex;
-            gap: 0.3rem;
-            flex-wrap: wrap;
-        }
-
-        .mock-pill {
-            font-size: 0.58rem;
-            font-weight: 800;
-            padding: 0.2rem 0.45rem;
-            border-radius: 9999px;
-            background: var(--app-soft-bg);
-            color: var(--app-accent);
-            border: 1px solid var(--app-border);
-        }
-
-        .mock-map-area {
-            background: #e2e8f0;
-            background-image: linear-gradient(to right, rgba(255,255,255,0.4) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(255,255,255,0.4) 1px, transparent 1px);
-            background-size: 18px 18px;
-            border-radius: 10px;
-            height: 115px;
             position: relative;
+            padding: 0.45rem 0.5rem 0.55rem;
             overflow: hidden;
-            border: 1px solid #cbd5e1;
         }
 
-        .mock-footer-tabs {
+        .mock-live-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.05rem 0.1rem 0.35rem;
+        }
+
+        .mock-live-heading {
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: #1e293b;
+            letter-spacing: -0.02em;
+        }
+
+        .mock-live-bell {
+            width: 15px;
+            height: 15px;
+            color: #2563eb;
+            flex-shrink: 0;
+        }
+
+        .mock-live-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            padding: 2px;
+            gap: 2px;
+            margin-bottom: 0.42rem;
+        }
+
+        .mock-live-tab {
+            text-align: center;
+            font-size: 0.48rem;
+            font-weight: 800;
+            color: #64748b;
+            padding: 0.24rem 0.1rem;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .mock-live-tab.is-active {
+            background: #ffffff;
+            color: #2563eb;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+        }
+
+        .mock-live-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mock-live-row {
+            display: flex;
+            gap: 0.45rem;
+            padding: 0.44rem 0.05rem;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: flex-start;
+        }
+
+        .mock-live-row:last-child {
+            border-bottom: none;
+        }
+
+        .mock-live-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 6px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1px solid #cbd5e1;
+            background: #e2e8f0;
+        }
+
+        .mock-live-info {
+            flex: 1;
+            min-width: 0;
+            line-height: 1.3;
+        }
+
+        .mock-live-headline {
+            font-size: 0.56rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 0.14rem;
+        }
+
+        .mock-live-status-blue { color: #2563eb; }
+        .mock-live-status-green { color: #16a34a; }
+        .mock-live-status-red { color: #dc2626; }
+        .mock-live-status-black { color: #0f172a; }
+
+        .mock-live-date {
+            font-size: 0.51rem;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 0.1rem;
+        }
+
+        .mock-live-memo {
+            font-size: 0.5rem;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mock-live-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.55rem;
+            margin-top: 0.16rem;
+            color: #64748b;
+            font-size: 0.58rem;
+            line-height: 1;
+        }
+
+        .mock-live-fab {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #dc2626;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            font-weight: 500;
+            line-height: 1;
+            box-shadow: 0 6px 14px rgba(220, 38, 38, 0.45);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+        }
+
+        /* =========================================================
+           [2] FireNavi 大村市消防団：水利・火災指令マップ実画面略図
+        ========================================================= */
+        .mock-fire-filters {
             background: #0f172a;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 5px 6px;
+            flex-shrink: 0;
+        }
+
+        .mock-fire-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            border-radius: 9999px;
+            font-size: 0.46rem;
+            font-weight: 800;
+            padding: 3px 2px;
+            white-space: nowrap;
+        }
+
+        .mock-fire-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .mock-fire-map {
+            flex: 1;
+            position: relative;
+            background: #faf8f2;
+            overflow: hidden;
+            min-height: 332px;
+        }
+
+        .mock-map-svg-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .mock-fire-topbar {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            right: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 5px;
+            z-index: 4;
+        }
+
+        .mock-zoom-stack {
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.16);
+            flex-shrink: 0;
+        }
+
+        .mock-zoom-btn {
+            width: 20px;
+            height: 19px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: #1e293b;
+            border-bottom: 1px solid #e2e8f0;
+            line-height: 1;
+        }
+
+        .mock-zoom-btn:last-child {
+            border-bottom: none;
+        }
+
+        .mock-fire-search {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.86);
+            border: 1px solid rgba(148, 163, 184, 0.35);
             color: #cbd5e1;
-            padding: 0.45rem 0.4rem;
+            border-radius: 6px;
+            padding: 4px 7px;
+            font-size: 0.5rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mock-fire-alert {
+            position: absolute;
+            top: 40px;
+            left: 7px;
+            right: 7px;
+            background: linear-gradient(135deg, rgba(185, 28, 28, 0.96), rgba(153, 27, 27, 0.95));
+            border: 1px solid #f87171;
+            border-radius: 8px;
+            padding: 6px 7px;
+            color: #ffffff;
+            box-shadow: 0 6px 14px rgba(127, 29, 29, 0.42);
+            z-index: 4;
+        }
+
+        .mock-fire-alert-title {
+            font-size: 0.55rem;
+            font-weight: 900;
+            line-height: 1.25;
+            margin-bottom: 2px;
+        }
+
+        .mock-fire-alert-sub {
+            font-size: 0.45rem;
+            color: #fee2e2;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .mock-fire-alert-btns {
+            display: flex;
+            gap: 4px;
+        }
+
+        .mock-fire-alert-btn {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            font-size: 0.45rem;
+            font-weight: 800;
+            text-align: center;
+            border-radius: 5px;
+            padding: 3px 2px;
+            white-space: nowrap;
+        }
+
+        .mock-fire-alert-close {
+            width: 18px;
+            flex: 0 0 18px;
+        }
+
+        .mock-pin-hydrant {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 0.4rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+
+        .mock-pin-tank {
+            position: absolute;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 0.41rem;
+            font-weight: 900;
+            padding: 1px 3px;
+            border-radius: 2px;
+            border: 1px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+
+        .mock-pin-other {
+            position: absolute;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 0.41rem;
+            font-weight: 900;
+            padding: 1px 3px;
+            border-radius: 2px;
+            border: 1px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+
+        .mock-fire-radius {
+            position: absolute;
+            top: 132px;
+            left: 112px;
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            border: 1.5px dashed #dc2626;
+            background: rgba(220, 38, 38, 0.08);
+            z-index: 1;
+        }
+
+        .mock-fire-point {
+            position: absolute;
+            top: 169px;
+            left: 149px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.32);
+            z-index: 4;
+        }
+
+        .mock-fire-relay-tip {
+            position: absolute;
+            top: 129px;
+            left: 118px;
+            right: 5px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1.2px solid #f59e0b;
+            color: #fde68a;
+            border-radius: 5px;
+            padding: 3px 5px;
+            font-size: 0.41rem;
+            font-weight: 800;
+            line-height: 1.25;
+            z-index: 5;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .mock-fire-point-tip {
+            position: absolute;
+            top: 196px;
+            right: 4px;
+            background: rgba(127, 29, 29, 0.95);
+            border: 1px solid #fca5a5;
+            color: #ffffff;
+            border-radius: 5px;
+            padding: 2px 5px;
+            font-size: 0.4rem;
+            font-weight: 800;
+            line-height: 1.25;
+            z-index: 5;
+        }
+
+        .mock-fire-legend {
+            position: absolute;
+            left: 5px;
+            bottom: 5px;
+            background: rgba(15, 23, 42, 0.84);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 5px;
+            padding: 3px 5px;
+            color: #e2e8f0;
+            font-size: 0.39rem;
+            font-weight: 700;
+            line-height: 1.3;
+            z-index: 4;
+        }
+
+        .mock-map-attr {
+            position: absolute;
+            right: 3px;
+            bottom: 3px;
+            background: rgba(255, 255, 255, 0.88);
+            color: #334155;
+            font-size: 0.37rem;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 3px;
+            z-index: 4;
+        }
+
+        .mock-fire-tabs {
+            background: #0f172a;
+            border-top: 1px solid #1e293b;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .mock-fire-tab {
+            padding: 4px 1px 5px;
+            font-size: 0.42rem;
+            font-weight: 800;
+            color: #94a3b8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            border-top: 2px solid transparent;
+        }
+
+        .mock-fire-tab.is-active {
+            color: #38bdf8;
+            background: #172554;
+            border-top-color: #38bdf8;
+        }
+
+        /* =========================================================
+           [3] Search 大村市消防団：山岳捜索マップ実画面略図
+        ========================================================= */
+        .mock-search-panel {
+            background: #0f172a;
+            padding: 5px 6px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .mock-search-row1 {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mock-search-badge-blue {
+            background: rgba(29, 78, 216, 0.35);
+            border: 1px solid #3b82f6;
+            color: #bfdbfe;
+            font-size: 0.42rem;
+            font-weight: 800;
+            border-radius: 9999px;
+            padding: 2px 6px;
+            white-space: nowrap;
+        }
+
+        .mock-search-badge-gray {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            font-size: 0.42rem;
+            font-weight: 800;
+            border-radius: 9999px;
+            padding: 2px 6px;
+            white-space: nowrap;
+        }
+
+        .mock-search-badge-green {
+            margin-left: auto;
+            background: rgba(6, 95, 70, 0.45);
+            border: 1px solid #10b981;
+            color: #6ee7b7;
+            font-size: 0.42rem;
+            font-weight: 800;
+            border-radius: 9999px;
+            padding: 2px 6px;
+            white-space: nowrap;
+        }
+
+        .mock-search-field {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.44rem;
+            color: #cbd5e1;
+            font-weight: 700;
+        }
+
+        .mock-search-label {
+            width: 34px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .mock-search-input {
+            flex: 1;
+            background: #020617;
+            border: 1px solid #334155;
+            border-radius: 5px;
+            padding: 3px 6px;
+            color: #f8fafc;
+            font-size: 0.46rem;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .mock-search-input.is-placeholder {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .mock-search-map {
+            flex: 1;
+            position: relative;
+            background: #fbfaf4;
+            overflow: hidden;
+            min-height: 292px;
+        }
+
+        .mock-search-offline-card {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: rgba(30, 41, 59, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            border-radius: 8px;
+            padding: 5px 6px;
+            color: #f8fafc;
+            z-index: 4;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+        }
+
+        .mock-search-offline-count {
+            font-size: 0.45rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .mock-search-offline-btn {
+            background: #f97316;
+            color: #ffffff;
+            font-size: 0.43rem;
+            font-weight: 900;
+            border-radius: 5px;
+            padding: 3px 6px;
+            white-space: nowrap;
+        }
+
+        .mock-search-zoom {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 4;
+        }
+
+        .mock-mtn-label {
+            position: absolute;
+            font-size: 0.56rem;
+            font-weight: 900;
+            color: #5b21b6;
+            text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff;
+            z-index: 2;
+            line-height: 1.05;
+        }
+
+        .mock-mtn-label small {
+            display: block;
+            font-size: 0.43rem;
+            color: #1f2937;
+            font-weight: 800;
+        }
+
+        .mock-search-gps-btn {
+            position: absolute;
+            right: 6px;
+            bottom: 20px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid #475569;
+            color: #ffffff;
+            font-size: 0.46rem;
+            font-weight: 800;
+            border-radius: 9999px;
+            padding: 4px 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            z-index: 4;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .mock-search-gsi-badge {
+            position: absolute;
+            right: 6px;
+            bottom: 4px;
+            background: rgba(15, 23, 42, 0.8);
+            color: #f8fafc;
+            font-size: 0.39rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            z-index: 4;
+        }
+
+        .mock-search-tabs {
+            background: #0b1120;
+            border-top: 1px solid #1e293b;
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             text-align: center;
-            font-size: 0.52rem;
-            font-weight: 800;
-            gap: 0.2rem;
+            flex-shrink: 0;
         }
 
-        .mock-footer-tabs .active-tab {
+        .mock-search-tab {
+            padding: 5px 2px 6px;
+            font-size: 0.44rem;
+            font-weight: 800;
+            color: #94a3b8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+        }
+
+        .mock-search-tab.is-active {
+            background: #020617;
+            color: #f97316;
+        }
+
+        /* =========================================================
+           [4] Link 大村市消防団：多言語コミュニケーション実画面略図
+        ========================================================= */
+        .mock-link-body {
+            flex: 1;
+            background: #090b10;
             color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 0.48rem 0.5rem 0.5rem;
+            gap: 0.42rem;
+        }
+
+        .mock-link-question-card {
+            position: relative;
+            background: #161920;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            padding: 0.72rem 1.25rem;
+            text-align: center;
+            font-size: 0.68rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 0.1rem;
+        }
+
+        .mock-link-flip-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #374151;
+            border: 1px solid #6b7280;
+            color: #ffffff;
+            font-size: 0.62rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .mock-link-speaker {
+            position: absolute;
+            right: 6px;
+            bottom: 4px;
+            font-size: 0.56rem;
+            color: #93c5fd;
+        }
+
+        .mock-link-yesno {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+            margin: 1.45rem 0 0.35rem;
+        }
+
+        .mock-link-btn-yes,
+        .mock-link-btn-no {
+            border-radius: 12px;
+            padding: 0.85rem 0.3rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.15rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .mock-link-btn-yes {
+            background: linear-gradient(180deg, #dc2626, #b91c1c);
+            border: 1px solid #f87171;
+        }
+
+        .mock-link-btn-no {
+            background: linear-gradient(180deg, #374151, #1f2937);
+            border: 1px solid #6b7280;
+        }
+
+        .mock-link-btn-ja {
+            font-size: 0.86rem;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .mock-link-btn-en {
+            font-size: 0.52rem;
+            font-weight: 800;
+            color: #f3f4f6;
+        }
+
+        .mock-link-divider {
+            height: 2px;
+            background: #059669;
+            margin: 0 -0.5rem;
+        }
+
+        .mock-link-cats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: #000000;
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .mock-link-cat {
+            text-align: center;
+            font-size: 0.46rem;
+            font-weight: 800;
+            color: #d1d5db;
+            padding: 4px 2px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .mock-link-cat.is-active {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .mock-link-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+
+        .mock-link-tile {
+            background: #22252d;
+            border: 1px solid #374151;
+            border-radius: 7px;
+            padding: 5px 2px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .mock-link-tile.is-selected {
+            background: #3b3520;
+            border: 1.5px solid #eab308;
+        }
+
+        .mock-link-tile-ico {
+            width: 17px;
+            height: 17px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.58rem;
+            color: #ffffff;
+        }
+
+        .mock-link-tile-label {
+            font-size: 0.42rem;
+            font-weight: 800;
+            color: #f9fafb;
+            white-space: nowrap;
+        }
+
+        .mock-link-qbar {
+            background: #1f242d;
+            border-left: 3px solid #ef4444;
+            border-radius: 5px;
+            padding: 4px 6px;
+            font-size: 0.46rem;
+            font-weight: 800;
+            color: #facc15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mock-link-abar {
+            background: #000000;
+            border-left: 3px solid #eab308;
+            border-radius: 5px;
+            padding: 5px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .mock-link-abar-label {
+            font-size: 0.42rem;
+            font-weight: 700;
+            color: #e5e7eb;
+            white-space: nowrap;
+        }
+
+        .mock-link-abar-val {
+            font-size: 0.66rem;
+            font-weight: 900;
+            color: #facc15;
+            margin: 0 auto;
+        }
+
+        .mock-link-mini-btn {
+            font-size: 0.42rem;
+            font-weight: 900;
+            padding: 3px 6px;
+            border-radius: 5px;
+            color: #ffffff;
+            white-space: nowrap;
         }
 
         /* E. ポイント3箇条ボックス */
@@ -1454,30 +2280,91 @@
                                     </div>
                                     <span class="mock-online">オンライン</span>
                                 </div>
-                                <div class="mock-body">
-                                    <div class="mock-pill-row">
-                                        <span class="mock-pill">タイムライン</span>
-                                        <span class="mock-pill">地図表示</span>
-                                        <span class="mock-pill">LIVE配信</span>
+                                <div class="mock-live-body">
+                                    <div class="mock-live-titlebar">
+                                        <span class="mock-live-heading">全災害情報タイムライン</span>
+                                        <svg class="mock-live-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                        </svg>
                                     </div>
-                                    <div class="mock-card">
-                                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                                            <span style="background:#dc2626; color:white; padding:1px 6px; border-radius:4px; font-size:0.55rem; font-weight:900;">対応中</span>
-                                            <span style="color:#64748b; font-size:0.55rem; font-weight:700;">1分団</span>
+                                    <div class="mock-live-tabs">
+                                        <div class="mock-live-tab is-active">☰ タイムライン</div>
+                                        <div class="mock-live-tab">🗺 地図</div>
+                                        <div class="mock-live-tab">📹 LIVE</div>
+                                        <div class="mock-live-tab">▦ 一覧表</div>
+                                    </div>
+                                    <div class="mock-live-list">
+                                        <!-- 報告1 -->
+                                        <div class="mock-live-row">
+                                            <div class="mock-live-thumb">
+                                                <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+                                                    <rect width="48" height="22" fill="#cbd5e1"/>
+                                                    <rect x="28" y="8" width="14" height="14" fill="#64748b"/>
+                                                    <rect x="6" y="13" width="16" height="9" fill="#94a3b8"/>
+                                                    <rect y="22" width="48" height="3" fill="#38bdf8"/>
+                                                    <rect y="25" width="48" height="23" fill="#64748b"/>
+                                                    <line x1="0" y1="35" x2="48" y2="35" stroke="#f8fafc" stroke-width="1.5"/>
+                                                </svg>
+                                            </div>
+                                            <div class="mock-live-info">
+                                                <div class="mock-live-headline">1分団（久原）路面に土砂流出 <span class="mock-live-status-blue">応急処置済み 2次対応者へ引き継ぎ</span></div>
+                                                <div class="mock-live-date">2026/03/30 13:47:00</div>
+                                                <div class="mock-live-actions"><span>✎</span><span>📍</span></div>
+                                            </div>
                                         </div>
-                                        <div style="font-weight:900; color:#0f172a;">道路冠水・通行止め</div>
-                                        <div style="color:#475569; font-size:0.58rem;">📷 現場写真・📍GPS位置添付済み</div>
+                                        <!-- 報告2 -->
+                                        <div class="mock-live-row">
+                                            <div class="mock-live-thumb">
+                                                <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+                                                    <rect width="48" height="15" fill="#60a5fa"/>
+                                                    <polygon points="0,16 28,10 48,18 48,48 0,48" fill="#a88c6b"/>
+                                                    <polygon points="0,28 18,22 30,38 0,48" fill="#7c6348"/>
+                                                    <rect x="33" y="20" width="15" height="24" fill="#57534e"/>
+                                                </svg>
+                                            </div>
+                                            <div class="mock-live-info">
+                                                <div class="mock-live-headline">11分団（立福寺）土砂崩れ <span class="mock-live-status-green">現場不明 差戻し</span></div>
+                                                <div class="mock-live-date">2026/03/30 13:47:00</div>
+                                                <div class="mock-live-memo">石積崩落</div>
+                                                <div class="mock-live-actions"><span>✎</span><span>📍</span></div>
+                                            </div>
+                                        </div>
+                                        <!-- 報告3 -->
+                                        <div class="mock-live-row">
+                                            <div class="mock-live-thumb">
+                                                <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+                                                    <rect width="48" height="20" fill="#cbd5e1"/>
+                                                    <rect x="2" y="10" width="13" height="16" fill="#94a3b8"/>
+                                                    <rect x="22" y="12" width="18" height="14" fill="#fef3c7"/>
+                                                    <polygon points="0,32 48,24 48,48 0,48" fill="#475569"/>
+                                                    <line x1="0" y1="40" x2="48" y2="31" stroke="#f8fafc" stroke-width="1.5"/>
+                                                    <circle cx="14" cy="30" r="2" fill="#ea580c"/>
+                                                </svg>
+                                            </div>
+                                            <div class="mock-live-info">
+                                                <div class="mock-live-headline">14分団（二本松）路面破壊 <span class="mock-live-status-red">対応中</span></div>
+                                                <div class="mock-live-date">2026/03/30 13:31:00</div>
+                                                <div class="mock-live-actions"><span>✎</span><span>📍</span></div>
+                                            </div>
+                                        </div>
+                                        <!-- 報告4 -->
+                                        <div class="mock-live-row">
+                                            <div class="mock-live-thumb">
+                                                <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+                                                    <rect width="48" height="17" fill="#dbeafe"/>
+                                                    <polygon points="0,19 20,13 38,24 48,20 48,48 0,48" fill="#84a965"/>
+                                                    <polygon points="0,26 24,22 30,48 0,48" fill="#a88c6b"/>
+                                                </svg>
+                                            </div>
+                                            <div class="mock-live-info">
+                                                <div class="mock-live-headline">4分団（大多武）土砂崩れ <span class="mock-live-status-black">終了</span></div>
+                                                <div class="mock-live-date">2026/03/30 13:23:00</div>
+                                                <div class="mock-live-memo">横山頭農地災害</div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="mock-map-area" style="height: 95px;">
-                                        <div style="position:absolute; top:28%; left:42%; background:#dc2626; color:white; font-size:0.55rem; font-weight:900; padding:2px 5px; border-radius:6px; border:1px solid white;">📍現場</div>
-                                        <div style="position:absolute; bottom:22%; right:25%; width:12px; height:12px; background:#2563eb; border:2px solid white; border-radius:50%; box-shadow:0 0 0 4px rgba(37,99,235,0.25);"></div>
-                                    </div>
-                                </div>
-                                <div class="mock-footer-tabs">
-                                    <div class="active-tab">タイムライン</div>
-                                    <div>地図</div>
-                                    <div>LIVE</div>
-                                    <div>一覧表</div>
+                                    <div class="mock-live-fab" aria-hidden="true">＋</div>
                                 </div>
                             </div>
                         </div>
@@ -1565,29 +2452,80 @@
                                     </div>
                                     <span class="mock-online">オンライン</span>
                                 </div>
-                                <div class="mock-body">
-                                    <div class="mock-pill-row">
-                                        <span class="mock-pill">🔴 消火栓</span>
-                                        <span class="mock-pill">🔵 防火水槽</span>
-                                        <span class="mock-pill">🟢 その他水利</span>
-                                    </div>
-                                    <div class="mock-map-area" style="height: 125px;">
-                                        <div style="position:absolute; top:20%; left:28%; width:54px; height:54px; border:1.5px dashed #dc2626; border-radius:50%; background:rgba(220,38,38,0.08);"></div>
-                                        <div style="position:absolute; top:38%; left:42%; background:#dc2626; color:white; font-size:0.52rem; font-weight:900; padding:1px 5px; border-radius:9999px;">消栓</div>
-                                        <div style="position:absolute; bottom:18%; right:18%; background:#2563eb; color:white; font-size:0.52rem; font-weight:900; padding:1px 5px; border-radius:4px;">防水</div>
-                                        <div style="position:absolute; top:18%; right:20%; background:#f97316; color:white; font-size:0.55rem; font-weight:900; padding:2px 6px; border-radius:6px;">🔥火点</div>
-                                    </div>
-                                    <div class="mock-card" style="padding:0.45rem;">
-                                        <div style="font-weight:900; color:#b91c1c; font-size:0.62rem;">ホース延長ルート・送水目安</div>
-                                        <div style="color:#475569; font-size:0.56rem;">距離 240m（ホース12本）／必要圧 0.70MPa</div>
-                                    </div>
+                                <div class="mock-fire-filters">
+                                    <div class="mock-fire-pill"><span class="mock-fire-dot" style="background:#ef4444;"></span>消火栓 (1,316)</div>
+                                    <div class="mock-fire-pill"><span class="mock-fire-dot" style="background:#3b82f6;"></span>防火水槽 (289)</div>
+                                    <div class="mock-fire-pill"><span class="mock-fire-dot" style="background:#14b8a6;"></span>その他水利 (75)</div>
                                 </div>
-                                <div class="mock-footer-tabs" style="grid-template-columns: repeat(5, 1fr);">
-                                    <div class="active-tab">水利マップ</div>
-                                    <div>火災指令</div>
-                                    <div>送水計算</div>
-                                    <div>レイヤー</div>
-                                    <div>現在地</div>
+                                <div class="mock-fire-map">
+                                    <!-- 淡色地理院地図風SVG背景＋ホース延長ルート -->
+                                    <svg class="mock-map-svg-bg" viewBox="0 0 264 335" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                        <rect width="264" height="335" fill="#faf8f2"/>
+                                        <!-- 等高線 -->
+                                        <path d="M-10,205 Q65,165 130,220 T275,180" fill="none" stroke="#d4c19c" stroke-width="0.9"/>
+                                        <path d="M-10,228 Q75,190 142,248 T275,212" fill="none" stroke="#d4c19c" stroke-width="0.9"/>
+                                        <path d="M-10,255 Q85,222 155,278 T275,244" fill="none" stroke="#d4c19c" stroke-width="0.9"/>
+                                        <path d="M120,90 Q175,130 250,115" fill="none" stroke="#d4c19c" stroke-width="0.8"/>
+                                        <!-- 河川 -->
+                                        <path d="M22,335 Q72,265 128,238 T268,145" fill="none" stroke="#93c5fd" stroke-width="4.2"/>
+                                        <!-- 幹線道路 -->
+                                        <path d="M58,335 Q96,245 142,202 T248,95" fill="none" stroke="#d946ef" stroke-width="2.2" opacity="0.65"/>
+                                        <path d="M0,175 L264,252" fill="none" stroke="#fde68a" stroke-width="3.2"/>
+                                        <path d="M0,175 L264,252" fill="none" stroke="#d97706" stroke-width="0.7"/>
+                                        <!-- ホース延長ルート -->
+                                        <polyline points="86,197 120,188 158,178" fill="none" stroke="#f97316" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="86" cy="197" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.4"/>
+                                        <circle cx="114" cy="190" r="4.2" fill="#f59e0b" stroke="#0f172a" stroke-width="1"/>
+                                        <circle cx="137" cy="184" r="3.8" fill="#facc15" stroke="#0f172a" stroke-width="1"/>
+                                    </svg>
+                                    <!-- ズーム＆検索バー -->
+                                    <div class="mock-fire-topbar">
+                                        <div class="mock-zoom-stack">
+                                            <div class="mock-zoom-btn">＋</div>
+                                            <div class="mock-zoom-btn">－</div>
+                                        </div>
+                                        <div class="mock-fire-search">水利番号・施設名・備考で検索...</div>
+                                    </div>
+                                    <!-- 火災発生バナーカード -->
+                                    <div class="mock-fire-alert">
+                                        <div class="mock-fire-alert-title">🔥【発生中】大村市上諏訪町1711付近</div>
+                                        <div class="mock-fire-alert-sub">12時53分ごろ・その他の火災（事案: 1260000069）</div>
+                                        <div class="mock-fire-alert-btns">
+                                            <div class="mock-fire-alert-btn">🎯 火点へ移動</div>
+                                            <div class="mock-fire-alert-btn">📋 詳細・水利</div>
+                                            <div class="mock-fire-alert-btn mock-fire-alert-close">×</div>
+                                        </div>
+                                    </div>
+                                    <!-- 水利半径円＆火点＆ピン -->
+                                    <div class="mock-fire-radius"></div>
+                                    <div class="mock-pin-hydrant" style="top:114px; left:136px;">消栓</div>
+                                    <div class="mock-pin-hydrant" style="top:138px; left:68px;">消栓</div>
+                                    <div class="mock-pin-hydrant" style="top:208px; left:12px;">消栓</div>
+                                    <div class="mock-pin-hydrant" style="top:232px; left:30px;">消栓</div>
+                                    <div class="mock-pin-hydrant" style="top:268px; left:186px;">消栓</div>
+                                    <div class="mock-pin-tank" style="top:222px; left:24px;">防水</div>
+                                    <div class="mock-pin-tank" style="top:240px; left:212px;">防水</div>
+                                    <div class="mock-pin-tank" style="top:284px; left:132px;">防水</div>
+                                    <div class="mock-pin-other" style="top:116px; right:18px;">他水</div>
+                                    <div class="mock-fire-relay-tip">
+                                        🚒 中継1号【9本目 / 180m地点】<br>推奨送水圧: 0.43 MPa（次区間 9本）
+                                    </div>
+                                    <div class="mock-fire-point">🔥</div>
+                                    <div class="mock-fire-point-tip">🔥 火点: 大村市上諏訪町<br>12時53分ごろ・その他</div>
+                                    <!-- 凡例＆出典 -->
+                                    <div class="mock-fire-legend">
+                                        ◎ 水利半径 (300m / ホース15本圏)<br>
+                                        <span style="color:#f87171;">○</span> 消火栓 半径300m円<br>
+                                        <span style="color:#60a5fa;">○</span> 防火水槽 半径300m円
+                                    </div>
+                                    <div class="mock-map-attr">Leaflet | 地理院タイル(淡色)</div>
+                                </div>
+                                <div class="mock-fire-tabs">
+                                    <div class="mock-fire-tab is-active"><span>🗺️</span><span>水利マップ</span></div>
+                                    <div class="mock-fire-tab"><span>🔥</span><span>火災指令</span></div>
+                                    <div class="mock-fire-tab"><span>🚒</span><span>送水計算</span></div>
+                                    <div class="mock-fire-tab"><span>🗂️</span><span>レイヤー</span></div>
+                                    <div class="mock-fire-tab"><span>📍</span><span>現在地</span></div>
                                 </div>
                             </div>
                         </div>
@@ -1675,27 +2613,75 @@
                                     </div>
                                     <span class="mock-online">オンライン</span>
                                 </div>
-                                <div class="mock-body">
-                                    <div class="mock-pill-row">
-                                        <span class="mock-pill">⛰️ 捜索マップ</span>
-                                        <span class="mock-pill">👥 団員位置</span>
-                                        <span class="mock-pill">📝 状況報告</span>
+                                <div class="mock-search-panel">
+                                    <div class="mock-search-row1">
+                                        <span class="mock-search-badge-blue">リーダー用（報告・操作）</span>
+                                        <span class="mock-search-badge-gray">ID: D323</span>
+                                        <span class="mock-search-badge-green">🔔 通知ON</span>
                                     </div>
-                                    <div class="mock-map-area" style="height: 125px; background-color:#dcfce7;">
-                                        <div style="position:absolute; top:20%; left:22%; background:#1d4ed8; color:white; font-size:0.52rem; font-weight:900; padding:2px 6px; border-radius:9999px; border:1px solid white;">A班</div>
-                                        <div style="position:absolute; top:55%; left:52%; background:#1d4ed8; color:white; font-size:0.52rem; font-weight:900; padding:2px 6px; border-radius:9999px; border:1px solid white;">B班</div>
-                                        <div style="position:absolute; bottom:16%; right:16%; background:#dc2626; color:white; font-size:0.52rem; font-weight:900; padding:2px 6px; border-radius:6px; border:1px solid white;">🚩要確認</div>
+                                    <div class="mock-search-field">
+                                        <span class="mock-search-label">所属記入:</span>
+                                        <div class="mock-search-input">1班</div>
                                     </div>
-                                    <div class="mock-card" style="padding:0.45rem;">
-                                        <div style="font-weight:900; color:#1d4ed8; font-size:0.62rem;">最新の捜索状況報告</div>
-                                        <div style="color:#475569; font-size:0.56rem;">登山道北側ルート 捜索中・手がかり確認</div>
+                                    <div class="mock-search-field">
+                                        <span class="mock-search-label">伝達事項:</span>
+                                        <div class="mock-search-input is-placeholder">
+                                            <span>捜索開始後に伝達事項を送信できます</span>
+                                            <span style="color:#64748b; font-size:0.52rem;">➤</span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="mock-footer-tabs">
-                                    <div class="active-tab">地図</div>
-                                    <div>団員位置</div>
-                                    <div>状況報告</div>
-                                    <div>共有履歴</div>
+                                <div class="mock-search-map">
+                                    <!-- 多良岳山系の山岳地理院地図風SVG背景 -->
+                                    <svg class="mock-map-svg-bg" viewBox="0 0 264 295" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                        <rect width="264" height="295" fill="#fbfaf4"/>
+                                        <!-- 等高線（尾根・谷） -->
+                                        <g fill="none" stroke="#c7a96c" stroke-width="0.9">
+                                            <ellipse cx="82" cy="96" rx="46" ry="30"/>
+                                            <ellipse cx="82" cy="96" rx="28" ry="18"/>
+                                            <ellipse cx="144" cy="148" rx="60" ry="42"/>
+                                            <ellipse cx="144" cy="148" rx="40" ry="27"/>
+                                            <ellipse cx="144" cy="148" rx="22" ry="14"/>
+                                            <ellipse cx="80" cy="230" rx="52" ry="32"/>
+                                            <ellipse cx="80" cy="230" rx="30" ry="18"/>
+                                            <ellipse cx="222" cy="222" rx="42" ry="28"/>
+                                            <ellipse cx="222" cy="222" rx="24" ry="15"/>
+                                        </g>
+                                        <!-- 沢・河川 -->
+                                        <path d="M12,188 Q52,148 92,162 T168,125 T255,68" fill="none" stroke="#93c5fd" stroke-width="1.6"/>
+                                        <path d="M130,295 Q150,248 166,214 T214,165" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
+                                        <!-- 黄色林道 -->
+                                        <path d="M156,295 Q186,232 192,175 T246,72" fill="none" stroke="#fde047" stroke-width="3.2"/>
+                                        <path d="M156,295 Q186,232 192,175 T246,72" fill="none" stroke="#a16207" stroke-width="0.7"/>
+                                        <!-- 紫一点鎖線（登山道・県境ルート） -->
+                                        <path d="M4,118 Q50,82 82,96 T144,148 T264,154" fill="none" stroke="#7e22ce" stroke-width="1.9" stroke-dasharray="6,3,1.5,3"/>
+                                        <path d="M60,295 Q72,258 80,230 T132,168" fill="none" stroke="#7e22ce" stroke-width="1.6" stroke-dasharray="4,3"/>
+                                    </svg>
+                                    <!-- オフライン地図保存カード -->
+                                    <div class="mock-search-offline-card">
+                                        <div class="mock-search-offline-count">オフライン地図: 0枚</div>
+                                        <div class="mock-search-offline-btn">多良岳山系全域を一括保存</div>
+                                    </div>
+                                    <!-- ズーム・コンパスボタン -->
+                                    <div class="mock-zoom-stack mock-search-zoom">
+                                        <div class="mock-zoom-btn">＋</div>
+                                        <div class="mock-zoom-btn">－</div>
+                                        <div class="mock-zoom-btn" style="font-size:0.46rem;">▲▼</div>
+                                    </div>
+                                    <!-- 山名ラベル -->
+                                    <div class="mock-mtn-label" style="top:78px; left:48px;">経ヶ岳<small>▲ 1076</small></div>
+                                    <div class="mock-mtn-label" style="top:130px; left:126px;">多良岳<small>• 996</small></div>
+                                    <div class="mock-mtn-label" style="top:208px; left:50px;">五家原岳<small>• 1057</small></div>
+                                    <div class="mock-mtn-label" style="top:205px; right:10px;">烏帽子岳<small>• 697</small></div>
+                                    <!-- 現在地＆地理院地図バッジ -->
+                                    <div class="mock-search-gps-btn">🎯 現在地</div>
+                                    <div class="mock-search-gsi-badge">地理院地図</div>
+                                </div>
+                                <div class="mock-search-tabs">
+                                    <div class="mock-search-tab"><span>▷</span><span>活動報告</span></div>
+                                    <div class="mock-search-tab is-active"><span>📍</span><span>地図</span></div>
+                                    <div class="mock-search-tab"><span>✉</span><span>指示履歴</span></div>
+                                    <div class="mock-search-tab"><span>✈</span><span>送信待ち</span></div>
                                 </div>
                             </div>
                         </div>
@@ -1783,30 +2769,66 @@
                                     </div>
                                     <span class="mock-online">オンライン</span>
                                 </div>
-                                <div class="mock-body">
-                                    <div class="mock-pill-row">
-                                        <span class="mock-pill">🇯🇵 日本語(筆談)</span>
-                                        <span class="mock-pill">🇺🇸 English</span>
-                                        <span class="mock-pill">🇨🇳 中文 / 🇻🇳 Tiếng Việt</span>
+                                <div class="mock-link-body">
+                                    <!-- 上部質問カード -->
+                                    <div class="mock-link-question-card">
+                                        ケガ・体調が悪いですか？
+                                        <span class="mock-link-flip-btn" aria-hidden="true">↻</span>
+                                        <span class="mock-link-speaker" aria-hidden="true">🔊</span>
                                     </div>
-                                    <div class="mock-card">
-                                        <div style="font-size:0.58rem; color:#047857; font-weight:900; margin-bottom:2px;">安全確認カード</div>
-                                        <div style="font-weight:900; color:#0f172a; font-size:0.72rem; margin-bottom:4px;">けがはありませんか？<br><span style="font-size:0.56rem; color:#475569;">Are you injured?</span></div>
-                                        <div style="display:flex; gap:4px;">
-                                            <span style="flex:1; text-align:center; background:#dcfce7; color:#166534; font-weight:900; padding:3px; border-radius:6px; font-size:0.58rem;">⭕ はい (Yes)</span>
-                                            <span style="flex:1; text-align:center; background:#fee2e2; color:#991b1b; font-weight:900; padding:3px; border-radius:6px; font-size:0.58rem;">❌ いいえ (No)</span>
+                                    <!-- 中段：特大2択ボタン -->
+                                    <div class="mock-link-yesno">
+                                        <div class="mock-link-btn-yes">
+                                            <span class="mock-link-btn-ja">はい</span>
+                                            <span class="mock-link-btn-en">YES ⚪</span>
+                                        </div>
+                                        <div class="mock-link-btn-no">
+                                            <span class="mock-link-btn-ja">いいえ</span>
+                                            <span class="mock-link-btn-en">NO <span style="color:#f43f5e;">✕</span></span>
                                         </div>
                                     </div>
-                                    <div class="mock-card" style="background:#ecfdf5; border-color:#a7f3d0;">
-                                        <div style="font-weight:900; color:#065f46; font-size:0.62rem;">🏃 避難案内・救助連絡</div>
-                                        <div style="color:#047857; font-size:0.55rem;">「安全な場所へ案内します」「救急車を呼びます」</div>
+                                    <!-- 緑仕切り線＋下部操作群 -->
+                                    <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                                        <div class="mock-link-divider"></div>
+                                        <div class="mock-link-cats">
+                                            <div class="mock-link-cat is-active">🚒 緊急</div>
+                                            <div class="mock-link-cat">🏫 避難所</div>
+                                            <div class="mock-link-cat">💗 救命(試作)</div>
+                                        </div>
+                                        <div class="mock-link-grid">
+                                            <div class="mock-link-tile is-selected">
+                                                <div class="mock-link-tile-ico" style="background:#dc2626;">✚</div>
+                                                <div class="mock-link-tile-label">ケガ体調確認</div>
+                                            </div>
+                                            <div class="mock-link-tile">
+                                                <div class="mock-link-tile-ico" style="background:#16a34a;">🚶</div>
+                                                <div class="mock-link-tile-label">歩行可否</div>
+                                            </div>
+                                            <div class="mock-link-tile">
+                                                <div class="mock-link-tile-ico" style="background:#ca8a04;">🏠</div>
+                                                <div class="mock-link-tile-label">屋内残留</div>
+                                            </div>
+                                            <div class="mock-link-tile">
+                                                <div class="mock-link-tile-ico" style="background:#7e22ce;">💜</div>
+                                                <div class="mock-link-tile-label">持病確認</div>
+                                            </div>
+                                            <div class="mock-link-tile">
+                                                <div class="mock-link-tile-ico" style="background:#db2777;">ℹ</div>
+                                                <div class="mock-link-tile-label">妊娠確認</div>
+                                            </div>
+                                            <div class="mock-link-tile">
+                                                <div class="mock-link-tile-ico" style="background:#ea580c;">🏚</div>
+                                                <div class="mock-link-tile-label">下敷き確認</div>
+                                            </div>
+                                        </div>
+                                        <div class="mock-link-qbar">質問: ケガ・体調が悪いですか？</div>
+                                        <div class="mock-link-abar">
+                                            <span class="mock-link-abar-label">相手の回答:</span>
+                                            <span class="mock-link-abar-val">未回答</span>
+                                            <span class="mock-link-mini-btn" style="background:#dc2626;">一覧</span>
+                                            <span class="mock-link-mini-btn" style="background:#374151;">クリア</span>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="mock-footer-tabs">
-                                    <div class="active-tab">言語選択</div>
-                                    <div>安否・怪我</div>
-                                    <div>避難誘導</div>
-                                    <div>筆談</div>
                                 </div>
                             </div>
                         </div>
