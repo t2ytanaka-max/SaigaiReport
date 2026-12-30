@@ -60,6 +60,12 @@
             color: var(--text-dark);
             line-height: 1.65;
             -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        code {
+            overflow-wrap: anywhere;
+            word-break: break-all;
         }
 
         /* 総合トップヘッダー */
@@ -2279,13 +2285,19 @@
             font-weight: 900;
             padding: 0.28rem 0.7rem;
             border-radius: 10px;
-            white-space: nowrap;
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
 
         .fn-card-role {
             font-size: 0.92rem;
             font-weight: 900;
             color: #0f172a;
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .fn-card-body {
@@ -2304,6 +2316,8 @@
             font-weight: 700;
             color: #1e293b;
             line-height: 1.5;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .fn-when-label {
@@ -2345,6 +2359,16 @@
             margin-top: 0.15rem;
         }
 
+        /* flex子要素のはみ出し・右文字切れを防止 */
+        .fn-step-content,
+        .fn-detail-intro-list li > span:last-child,
+        .step-row > div:last-child {
+            min-width: 0;
+            flex: 1;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
         .fn-step-content strong {
             color: #0f172a;
             font-weight: 900;
@@ -2361,7 +2385,11 @@
             font-weight: 800;
             margin: 0 0.08rem;
             line-height: 1.35;
-            white-space: nowrap;
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            vertical-align: baseline;
         }
 
         .fn-ui-chip.red {
@@ -2393,6 +2421,14 @@
             padding: 0.55rem 0.7rem;
             font-size: 0.8rem;
             color: #334155;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .fn-sub-buttons > div {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .fn-memo-box {
@@ -2404,6 +2440,8 @@
             color: #334155;
             font-weight: 700;
             line-height: 1.5;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .fn-memo-box b {
@@ -2440,6 +2478,8 @@
             padding: 0.6rem 0.8rem;
             font-size: 0.82rem;
             line-height: 1.55;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .fn-qa-q {
@@ -2616,6 +2656,120 @@
         .mock-live-tab,
         .mock-live-fab {
             cursor: pointer;
+        }
+
+        /* =========================================================
+           スマートフォン表示最適化（多重余白の圧縮と横はみ出し防止）
+        ========================================================= */
+        @media (max-width: 640px) {
+            .container {
+                padding: 0.75rem 0.45rem 2.25rem;
+            }
+            section.panel {
+                padding: 0.9rem 0.6rem;
+                border-radius: 14px;
+                margin-bottom: 1.25rem;
+            }
+            .section-title {
+                font-size: 1.15rem;
+                width: auto;
+            }
+            .app-guide-card {
+                border-radius: 14px;
+                border-width: 1.5px;
+                margin-bottom: 1.25rem;
+            }
+            .unified-app-banner {
+                padding: 0.75rem 0.8rem;
+                gap: 0.5rem;
+            }
+            .unified-brand-title {
+                font-size: 1.05rem;
+            }
+            .app-guide-body {
+                padding: 0.75rem 0.55rem;
+                gap: 1rem;
+            }
+            .purpose-box {
+                padding: 0.75rem 0.8rem;
+            }
+            .url-bar {
+                padding: 0.75rem 0.75rem;
+            }
+            .step-row {
+                padding: 0.75rem 0.65rem;
+                gap: 0.6rem;
+            }
+            .points-box {
+                padding: 0.85rem 0.75rem;
+            }
+            .fn-detail-section {
+                padding: 0.75rem 0.5rem;
+                border-radius: 12px;
+                border-width: 1.5px;
+                gap: 0.85rem;
+            }
+            .fn-detail-heading {
+                font-size: 0.98rem;
+            }
+            .fn-detail-intro {
+                padding: 0.7rem 0.65rem;
+            }
+            .fn-detail-intro-list li {
+                gap: 0.4rem;
+                font-size: 0.81rem;
+            }
+            .fn-detail-nav {
+                padding: 4px 3px;
+                gap: 2px;
+            }
+            .fn-nav-btn {
+                font-size: 0.62rem;
+                padding: 0.45rem 0.08rem;
+                white-space: normal;
+                line-height: 1.15;
+            }
+            .fn-detail-card {
+                border-radius: 12px;
+                border-width: 1.5px;
+            }
+            .fn-card-head {
+                padding: 0.65rem 0.7rem;
+                gap: 0.45rem;
+            }
+            .fn-card-body {
+                padding: 0.75rem 0.65rem;
+                gap: 0.65rem;
+            }
+            .fn-when-box {
+                padding: 0.55rem 0.65rem;
+                font-size: 0.82rem;
+            }
+            .fn-steps-list li {
+                gap: 0.45rem;
+                font-size: 0.83rem;
+            }
+            .fn-step-num {
+                width: 21px;
+                height: 21px;
+                font-size: 0.72rem;
+            }
+            .fn-sub-buttons {
+                padding: 0.5rem 0.55rem;
+                gap: 0.4rem;
+                font-size: 0.79rem;
+            }
+            .fn-memo-box {
+                padding: 0.55rem 0.65rem;
+                font-size: 0.79rem;
+            }
+            .fn-detail-qa {
+                padding: 0.75rem 0.65rem;
+            }
+            .fn-qa-item {
+                padding: 0.55rem 0.65rem;
+                font-size: 0.81rem;
+            }
         }
 
         /* 印刷時は全4アプリ説明書を展開表示 */
