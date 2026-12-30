@@ -2008,12 +2008,627 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* =========================================================
+           FireNavi 詳細操作説明書（画面下部5ボタン別・初心者向け）
+        ========================================================= */
+        .fn-detail-section {
+            background: #f8fafc;
+            border: 2px solid #fecaca;
+            border-radius: 18px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            scroll-margin-top: 72px;
+        }
+
+        @media (max-width: 640px) {
+            .fn-detail-section {
+                padding: 0.95rem;
+            }
+        }
+
+        .fn-detail-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            border-bottom: 2px solid #fee2e2;
+            padding-bottom: 0.65rem;
+        }
+
+        .fn-detail-heading {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #991b1b;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .fn-detail-sub {
+            font-size: 0.84rem;
+            color: #475569;
+            font-weight: 700;
+            line-height: 1.55;
+        }
+
+        .fn-detail-intro {
+            background: #fffbeb;
+            border: 1.5px solid #fcd34d;
+            border-left: 5px solid #f59e0b;
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+        }
+
+        .fn-detail-intro-title {
+            font-size: 0.88rem;
+            font-weight: 900;
+            color: #92400e;
+            margin-bottom: 0.45rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .fn-detail-intro-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            font-size: 0.83rem;
+            color: #451a03;
+            font-weight: 600;
+            line-height: 1.55;
+        }
+
+        .fn-detail-intro-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.45rem;
+        }
+
+        .fn-step-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #d97706;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        /* 画面下部5ボタンの実物風切替バー */
+        .fn-detail-nav-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .fn-detail-nav-guide {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .fn-detail-nav-label {
+            font-size: 0.82rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .fn-show-all-btn {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #334155;
+            border-radius: 9999px;
+            padding: 0.35rem 0.8rem;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .fn-show-all-btn.is-active {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .fn-detail-nav {
+            background: #0f172a;
+            border-radius: 14px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.45);
+            border: 2px solid #334155;
+        }
+
+        .fn-nav-btn {
+            border: 1.5px solid transparent;
+            background: transparent;
+            color: #cbd5e1;
+            border-radius: 10px;
+            padding: 0.55rem 0.15rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.18rem;
+            font-size: 0.68rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+
+        .fn-nav-btn .fn-nav-icon {
+            font-size: 1.18rem;
+            line-height: 1;
+        }
+
+        .fn-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
+        .fn-nav-btn.is-active {
+            background: #172554;
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+        }
+
+        .fn-nav-btn[data-fn-btn="dispatch"].is-active {
+            background: #450a0a;
+            border-color: #f87171;
+        }
+
+        .fn-nav-btn[data-fn-btn="sim"].is-active {
+            background: #172554;
+            border-color: #60a5fa;
+        }
+
+        .fn-nav-btn[data-fn-btn="layers"].is-active {
+            background: #1e293b;
+            border-color: #cbd5e1;
+        }
+
+        .fn-nav-btn[data-fn-btn="gps"].is-active {
+            background: #064e3b;
+            border-color: #34d399;
+        }
+
+        @media (max-width: 440px) {
+            .fn-nav-btn {
+                font-size: 0.6rem;
+                padding: 0.45rem 0.05rem;
+            }
+            .fn-nav-btn .fn-nav-icon {
+                font-size: 1.05rem;
+            }
+        }
+
+        /* ボタン別詳細カード */
+        .fn-detail-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+        }
+
+        .fn-detail-card {
+            --fn-accent: #1d4ed8;
+            --fn-soft: #eff6ff;
+            --fn-border: #bfdbfe;
+            display: none;
+            background: #ffffff;
+            border: 2px solid var(--fn-border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.16);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .fn-detail-card.is-visible {
+            display: block;
+        }
+
+        .fn-detail-card.btn-map      { --fn-accent: #0284c7; --fn-soft: #f0f9ff; --fn-border: #bae6fd; }
+        .fn-detail-card.btn-dispatch { --fn-accent: #dc2626; --fn-soft: #fef2f2; --fn-border: #fecaca; }
+        .fn-detail-card.btn-sim      { --fn-accent: #1d4ed8; --fn-soft: #eff6ff; --fn-border: #bfdbfe; }
+        .fn-detail-card.btn-layers   { --fn-accent: #475569; --fn-soft: #f1f5f9; --fn-border: #cbd5e1; }
+        .fn-detail-card.btn-gps      { --fn-accent: #059669; --fn-soft: #ecfdf5; --fn-border: #a7f3d0; }
+
+        .fn-card-head {
+            background: var(--fn-soft);
+            border-bottom: 1.5px solid var(--fn-border);
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .fn-card-pos {
+            background: var(--fn-accent);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 0.2rem 0.55rem;
+            border-radius: 9999px;
+            white-space: nowrap;
+        }
+
+        .fn-card-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.28rem;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 900;
+            padding: 0.28rem 0.7rem;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .fn-card-role {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .fn-card-body {
+            padding: 0.95rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .fn-when-box {
+            background: var(--fn-soft);
+            border-left: 4px solid var(--fn-accent);
+            border-radius: 8px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+
+        .fn-when-label {
+            display: inline-block;
+            color: var(--fn-accent);
+            font-weight: 900;
+            margin-right: 0.35rem;
+        }
+
+        .fn-steps-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .fn-steps-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            font-size: 0.84rem;
+            color: #334155;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .fn-step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--fn-accent);
+            color: #ffffff;
+            font-size: 0.76rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 0.15rem;
+        }
+
+        .fn-step-content strong {
+            color: #0f172a;
+            font-weight: 900;
+        }
+
+        .fn-ui-chip {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #0f172a;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            padding: 0.04rem 0.38rem;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin: 0 0.08rem;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+        .fn-ui-chip.red {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #f87171;
+        }
+
+        .fn-ui-chip.blue {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #60a5fa;
+        }
+
+        .fn-ui-chip.green {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #4ade80;
+        }
+
+        .fn-sub-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-top: 0.4rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.55rem 0.7rem;
+            font-size: 0.8rem;
+            color: #334155;
+        }
+
+        .fn-memo-box {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.8rem;
+            color: #334155;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .fn-memo-box b {
+            color: #0f172a;
+        }
+
+        /* 初心者向けQ&A */
+        .fn-detail-qa {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+        }
+
+        .fn-qa-title {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .fn-qa-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .fn-qa-item {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.82rem;
+            line-height: 1.55;
+        }
+
+        .fn-qa-q {
+            font-weight: 900;
+            color: #b91c1c;
+            margin-bottom: 0.18rem;
+        }
+
+        .fn-qa-a {
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .mock-fire-tab {
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           Search 詳細操作説明書（青系テーマ・追加ボタン色・チップ色）
+        ========================================================= */
+        .fn-detail-section.theme-search {
+            border-color: #bfdbfe;
+        }
+        .fn-detail-section.theme-search .fn-detail-header {
+            border-bottom-color: #dbeafe;
+        }
+        .fn-detail-section.theme-search .fn-detail-heading {
+            color: #1e40af;
+        }
+        .fn-detail-section.theme-search .fn-qa-q {
+            color: #1d4ed8;
+        }
+
+        .fn-nav-btn[data-sr-btn="report"].is-active {
+            background: #172554;
+            border-color: #60a5fa;
+        }
+        .fn-nav-btn[data-sr-btn="map"].is-active {
+            background: #431407;
+            border-color: #fb923c;
+        }
+        .fn-nav-btn[data-sr-btn="messages"].is-active {
+            background: #450a0a;
+            border-color: #f87171;
+        }
+        .fn-nav-btn[data-sr-btn="queue"].is-active {
+            background: #451a03;
+            border-color: #fbbf24;
+        }
+        .fn-nav-btn[data-sr-btn="roles"].is-active {
+            background: #064e3b;
+            border-color: #34d399;
+        }
+
+        .fn-detail-card.btn-sr-report   { --fn-accent: #2563eb; --fn-soft: #eff6ff; --fn-border: #bfdbfe; }
+        .fn-detail-card.btn-sr-map      { --fn-accent: #ea580c; --fn-soft: #fff7ed; --fn-border: #fed7aa; }
+        .fn-detail-card.btn-sr-messages { --fn-accent: #dc2626; --fn-soft: #fef2f2; --fn-border: #fecaca; }
+        .fn-detail-card.btn-sr-queue    { --fn-accent: #d97706; --fn-soft: #fffbeb; --fn-border: #fde68a; }
+        .fn-detail-card.btn-sr-roles    { --fn-accent: #059669; --fn-soft: #ecfdf5; --fn-border: #a7f3d0; }
+
+        .fn-ui-chip.yellow {
+            background: #fef9c3;
+            color: #854d0e;
+            border-color: #eab308;
+        }
+        .fn-ui-chip.purple {
+            background: #f3e8ff;
+            color: #6b21a8;
+            border-color: #c084fc;
+        }
+        .fn-ui-chip.orange {
+            background: #ffedd5;
+            color: #9a3412;
+            border-color: #fb923c;
+        }
+
+        .mock-search-tab {
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           Link 詳細操作説明書（深い連携グリーン系・追加ボタン色）
+        ========================================================= */
+        .fn-detail-section.theme-link {
+            border-color: #a7f3d0;
+        }
+        .fn-detail-section.theme-link .fn-detail-header {
+            border-bottom-color: #d1fae5;
+        }
+        .fn-detail-section.theme-link .fn-detail-heading {
+            color: #065f46;
+        }
+        .fn-detail-section.theme-link .fn-qa-q {
+            color: #047857;
+        }
+
+        .fn-nav-btn[data-lk-btn="fire"].is-active {
+            background: #450a0a;
+            border-color: #f87171;
+        }
+        .fn-nav-btn[data-lk-btn="admin"].is-active {
+            background: #431407;
+            border-color: #fb923c;
+        }
+        .fn-nav-btn[data-lk-btn="tell"].is-active {
+            background: #0c4a6e;
+            border-color: #38bdf8;
+        }
+        .fn-nav-btn[data-lk-btn="cpr"].is-active {
+            background: #500724;
+            border-color: #f472b6;
+        }
+        .fn-nav-btn[data-lk-btn="tools"].is-active {
+            background: #064e3b;
+            border-color: #34d399;
+        }
+
+        .fn-detail-card.btn-lk-fire  { --fn-accent: #dc2626; --fn-soft: #fef2f2; --fn-border: #fecaca; }
+        .fn-detail-card.btn-lk-admin { --fn-accent: #ea580c; --fn-soft: #fff7ed; --fn-border: #fed7aa; }
+        .fn-detail-card.btn-lk-tell  { --fn-accent: #0284c7; --fn-soft: #f0f9ff; --fn-border: #bae6fd; }
+        .fn-detail-card.btn-lk-cpr   { --fn-accent: #e11d48; --fn-soft: #fff1f2; --fn-border: #fecdd3; }
+        .fn-detail-card.btn-lk-tools { --fn-accent: #047857; --fn-soft: #ecfdf5; --fn-border: #a7f3d0; }
+
+        .mock-link-cat,
+        .mock-link-flip-btn,
+        .mock-link-speaker,
+        .mock-link-mini-btn {
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           Live 詳細操作説明書（防災オレンジ系・追加ボタン色）
+        ========================================================= */
+        .fn-detail-section.theme-live {
+            border-color: #fed7aa;
+        }
+        .fn-detail-section.theme-live .fn-detail-header {
+            border-bottom-color: #ffedd5;
+        }
+        .fn-detail-section.theme-live .fn-detail-heading {
+            color: #9a3412;
+        }
+        .fn-detail-section.theme-live .fn-qa-q {
+            color: #c2410c;
+        }
+
+        .fn-nav-btn[data-lv-btn="timeline"].is-active {
+            background: #431407;
+            border-color: #fb923c;
+        }
+        .fn-nav-btn[data-lv-btn="map"].is-active {
+            background: #0c4a6e;
+            border-color: #38bdf8;
+        }
+        .fn-nav-btn[data-lv-btn="live"].is-active {
+            background: #450a0a;
+            border-color: #f87171;
+        }
+        .fn-nav-btn[data-lv-btn="table"].is-active {
+            background: #1e293b;
+            border-color: #cbd5e1;
+        }
+        .fn-nav-btn[data-lv-btn="report"].is-active {
+            background: #7f1d1d;
+            border-color: #fca5a5;
+        }
+
+        .fn-detail-card.btn-lv-timeline { --fn-accent: #ea580c; --fn-soft: #fff7ed; --fn-border: #fed7aa; }
+        .fn-detail-card.btn-lv-map      { --fn-accent: #0284c7; --fn-soft: #f0f9ff; --fn-border: #bae6fd; }
+        .fn-detail-card.btn-lv-live     { --fn-accent: #dc2626; --fn-soft: #fef2f2; --fn-border: #fecaca; }
+        .fn-detail-card.btn-lv-table    { --fn-accent: #475569; --fn-soft: #f1f5f9; --fn-border: #cbd5e1; }
+        .fn-detail-card.btn-lv-report   { --fn-accent: #b91c1c; --fn-soft: #fef2f2; --fn-border: #fecaca; }
+
+        .mock-live-tab,
+        .mock-live-fab {
+            cursor: pointer;
+        }
+
         /* 印刷時は全4アプリ説明書を展開表示 */
         @media print {
-            .sticky-nav, .app-switcher {
+            .sticky-nav, .app-switcher, .fn-detail-nav-wrap {
                 display: none !important;
             }
             .app-guide-card {
+                display: block !important;
+                break-inside: avoid;
+                box-shadow: none !important;
+            }
+            .fn-detail-card {
                 display: block !important;
                 break-inside: avoid;
                 box-shadow: none !important;
@@ -2288,11 +2903,11 @@
                                             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
                                         </svg>
                                     </div>
-                                    <div class="mock-live-tabs">
-                                        <div class="mock-live-tab is-active">☰ タイムライン</div>
-                                        <div class="mock-live-tab">🗺 地図</div>
-                                        <div class="mock-live-tab">📹 LIVE</div>
-                                        <div class="mock-live-tab">▦ 一覧表</div>
+                                    <div class="mock-live-tabs" title="タップすると各ボタンの詳細説明に移動します">
+                                        <div class="mock-live-tab is-active" onclick="selectLiveBtn('timeline', null, true)">☰ タイムライン</div>
+                                        <div class="mock-live-tab" onclick="selectLiveBtn('map', null, true)">🗺 地図</div>
+                                        <div class="mock-live-tab" onclick="selectLiveBtn('live', null, true)">📹 LIVE</div>
+                                        <div class="mock-live-tab" onclick="selectLiveBtn('table', null, true)">▦ 一覧表</div>
                                     </div>
                                     <div class="mock-live-list">
                                         <!-- 報告1 -->
@@ -2364,7 +2979,306 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="mock-live-fab" aria-hidden="true">＋</div>
+                                    <div class="mock-live-fab" title="タップすると新規報告の詳細説明に移動します" onclick="selectLiveBtn('report', null, true)">＋</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================
+                         Live 詳細操作説明書（4つの表示タブ＆「＋」新規報告・初心者向け）
+                    =================================================== -->
+                    <div id="lv-detail-guide" class="fn-detail-section theme-live">
+                        <div class="fn-detail-header">
+                            <h4 class="fn-detail-heading">📱 4つの表示タブ ＆「＋」新規報告ボタン くわしい説明書（初心者向け）</h4>
+                            <p class="fn-detail-sub">
+                                Live 大村市消防団は、画面上部の <strong>4つのタブ</strong> と、右下の赤い <strong>「＋」新規報告ボタン</strong>（パソコンでは右上の「＋ 新規報告」）だけで操作できます。上のスマホ画面イメージ図のタブや「＋」をタップしても、くわしい説明へすぐ移動できます。
+                            </p>
+                        </div>
+
+                        <!-- はじめる前に：最初の1回だけのログインと画面の見方 -->
+                        <div class="fn-detail-intro">
+                            <div class="fn-detail-intro-title">🔰 【はじめる前に】最初の1回だけのログインと画面の上部表示</div>
+                            <ul class="fn-detail-intro-list">
+                                <li>
+                                    <span class="fn-step-dot">1</span>
+                                    <span><strong>合言葉（パスワード）の入力：</strong>初めて開いたときだけ <span class="fn-ui-chip">アクセス合言葉</span> の入力画面が出ます。団員専用の合言葉を入力して <span class="fn-ui-chip orange">システムにアクセス</span> を押してください（右の目のマークを押すと入力文字を確認できます。<strong>2回目以降は自動ログイン</strong>です）。</span>
+                                </li>
+                                <li>
+                                    <span class="fn-step-dot">2</span>
+                                    <span><strong>システム運用ポリシーへの同意：</strong>初回のみ「システム運用ポリシー」が表示されます。本文を <strong>一番下までスクロール</strong> すると、灰色のボタンが青い <span class="fn-ui-chip blue">同意する</span> ボタンに変わり、押せるようになります。</span>
+                                </li>
+                                <li>
+                                    <span class="fn-step-dot">3</span>
+                                    <span><strong>画面上部の共通アイコン：</strong>オレンジ色の帯には <span class="fn-ui-chip green">● オンライン</span>／<span class="fn-ui-chip yellow">● オフライン</span>（電波の状態）と、<span class="fn-ui-chip">🔊 音ON</span>／<span class="fn-ui-chip">🔇 消音</span>（新着報告やLIVE開始の通知音を鳴らすかどうかの切り替え）が常に表示されます。</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 実物そっくり5ボタン切替バー -->
+                        <div class="fn-detail-nav-wrap">
+                            <div class="fn-detail-nav-guide">
+                                <span class="fn-detail-nav-label">▼ 調べたいタブ・ボタンをタップ（そのまま下へスクロールしても全部読めます）</span>
+                                <button type="button" class="fn-show-all-btn is-active" data-lv-btn="all" onclick="selectLiveBtn('all', this)">📋 5つすべて表示</button>
+                            </div>
+                            <div class="fn-detail-nav" role="tablist" aria-label="Live 操作タブ・新規報告説明切替">
+                                <button type="button" class="fn-nav-btn" data-lv-btn="timeline" onclick="selectLiveBtn('timeline', this)">
+                                    <span class="fn-nav-icon">☰</span>
+                                    <span>タイムライン</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-lv-btn="map" onclick="selectLiveBtn('map', this)">
+                                    <span class="fn-nav-icon">🗺️</span>
+                                    <span>地図表示</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-lv-btn="live" onclick="selectLiveBtn('live', this)">
+                                    <span class="fn-nav-icon">📹</span>
+                                    <span>LIVE配信</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-lv-btn="table" onclick="selectLiveBtn('table', this)">
+                                    <span class="fn-nav-icon">▦</span>
+                                    <span>一覧表</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-lv-btn="report" onclick="selectLiveBtn('report', this)">
+                                    <span class="fn-nav-icon">＋</span>
+                                    <span>新規報告</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5つのボタン別詳細カード -->
+                        <div class="fn-detail-cards">
+
+                            <!-- ボタン①：タイムライン -->
+                            <div id="lv-card-timeline" class="fn-detail-card btn-lv-timeline is-visible" data-lv-card="timeline">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン①（一番左）</span>
+                                    <span class="fn-card-pill">☰ タイムライン</span>
+                                    <span class="fn-card-role">最新の災害報告を一覧で確認・更新</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        市内各分団から届いた最新の報告を順番に確認したいとき／対応中の現場の活動状況を更新したいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>活動状況の5つの色を見る：</strong>新しい報告が一番上に並び、現場写真をタップすると大きく拡大表示できます。左上のバッジで進捗がひと目で分かります。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip red">対応中</span> … 現場で活動・確認を進めている案件</div>
+                                                    <div><span class="fn-ui-chip blue">応急処置済み 2次対応者へ引き継ぎ</span> … 応急対応を終え、市や業者へ引き継ぎ済みの案件</div>
+                                                    <div><span class="fn-ui-chip purple">現場確認済み 対応不可</span> … 確認の結果、消防団だけでは対応できない案件</div>
+                                                    <div><span class="fn-ui-chip green">現場不明 差戻し</span> … 場所が特定できず再確認が必要な案件</div>
+                                                    <div><span class="fn-ui-chip">終了</span> … 対応が完了・収束した案件</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>カード下のボタンで更新・道案内：</strong>各報告カードの下に操作ボタンが並びます。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip blue">✎ 更新</span> … 報告内容や活動状況を変更します（完了したら「終了」へ更新）。※不正削除防止のため、送信済みの報告は削除できません。</div>
+                                                    <div><span class="fn-ui-chip green">📍 地図</span> … Googleマップが開き、その現場までの道順を案内します。</div>
+                                                    <div><span class="fn-ui-chip red">🗑 削除</span> … 電波圏外でまだサーバーへ送っていない「未送信（端末保存）」データにだけ表示されます。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>未送信バナーと本部PC表示：</strong>圏外で保存された報告があると、一覧の一番上に黄色いバナー（<span class="fn-ui-chip yellow">未送信の報告があります</span>）が出ます。電波が戻れば自動送信され、<span class="fn-ui-chip orange">今すぐ再送</span> を押して手動で送ることもできます。パソコン（本部画面）では<strong>左にタイムライン・右にワイド地図</strong>が同時表示され、中央の境界線をマウスで動かして幅を調整したり、カードを1回押して地図をその現場へ移動させたり、左上のボタンでタイムラインを開閉できます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>「更新」で内容を変更すると、報告日時は自動で「更新した今の時刻」に書き換わり、タイムラインの一番上へ上がります。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン②：地図表示 -->
+                            <div id="lv-card-map" class="fn-detail-card btn-lv-map is-visible" data-lv-card="map">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン②（左から2番目）</span>
+                                    <span class="fn-card-pill">🗺️ 地図表示</span>
+                                    <span class="fn-card-role">発生場所の確認・オフライン地図の事前保存</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        市内のどこで災害が集中しているか地図で全体を見たいとき／台風や山間部出動の前に、圏外用の地図をスマホに保存しておきたいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>色分けピンと現在地（青い丸）：</strong>活動状況と同じ色のピン（赤＝対応中、青＝引き継ぎ、紫＝対応不可、緑＝差戻し、黒＝終了）が地図に表示されます。ピンをタップすると分団名・災害内容・写真サムネイル・<span class="fn-ui-chip blue">詳細を確認</span> リンクが出ます。報告が0件のときは、ご自身の<strong>現在地（青い丸印）</strong>を中心に地図が表示されます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>【事前準備におすすめ】オフライン地図を保存：</strong>地図の右上にある <span class="fn-ui-chip orange">📥 オフライン地図を準備</span>（保存後は <span class="fn-ui-chip green">オフライン地図（○枚）</span>）を押すと、圏外でも見える国土地理院地図を端末に保存するメニューが開きます。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip orange">① 大村市全域を保存（おすすめ・ズーム11〜16）</span> … 約30MB・約30秒で大村市全域を保存します。圏外で最大まで拡大しても、保存済みの地図が自動で引き伸ばされるため真っ白になりません。</div>
+                                                    <div><span class="fn-ui-chip blue">② 今の画面周辺を最大詳細で保存（ズーム16〜18）</span> … 地図中央から約2.5km四方を、家屋1軒や細い路地までくっきり保存します。担当分団エリアを真ん中に映してから押すのがおすすめです。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>保存の中止・削除：</strong>ダウンロード中は <span class="fn-ui-chip red">保存を中止する</span> ボタンで途中終了できます。容量を空けたいときは、同じメニューの一番下にある <span class="fn-ui-chip">キャッシュを削除</span> を押してください。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>オフライン地図は<strong>Wi-Fi環境や電波の良い平常時</strong>に①だけ一度保存しておけば安心です。右下の赤い「＋」ボタンとは重ならないよう、保存ボタンは右上に配置されています。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン③：LIVE配信 -->
+                            <div id="lv-card-live" class="fn-detail-card btn-lv-live is-visible" data-lv-card="live">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン③（左から3番目）</span>
+                                    <span class="fn-card-pill">📹 LIVE配信</span>
+                                    <span class="fn-card-role">現場のカメラ映像を中継・複数現場を視聴</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        言葉や写真だけでは伝えにくい増水・土砂流出などの現場状況を本部へ生中継したいとき／本部や他分団から現在配信中の現場を見たいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>現場を見るとき（視聴モード）：</strong>最初に開く <span class="fn-ui-chip red">👁 現場を視聴する</span> では、今リアルタイムで配信している分団の映像が自動で並びます（パソコンでは<strong>2列表示</strong>で複数現場を同時に監視可能）。画面が止まった古い配信は、<strong>30秒以上更新がないと自動で消える</strong>ため安心です。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>現場から中継するとき（配信モード）：</strong>上の切り替えボタンで <span class="fn-ui-chip blue">📹 現場を配信する</span> を押し、<span class="fn-ui-chip">所属分団を選択</span>（任意で「活動メモ」も入力）してから、青い <span class="fn-ui-chip blue">📷 リアルタイム配信を開始</span> を押します。背面カメラから<strong>3秒おきに最新画像</strong>を自動で送信します（通信量を抑える静止画中継方式）。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>配信を止めるとき：</strong>中継を終えるときは、黒い <span class="fn-ui-chip">⏹ 配信を停止する</span> ボタンを押します。<strong>押し忘れて画面を閉じたり、別のアプリへ切り替えた場合でも、配信は自動で停止</strong>します。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        ⚠️ <b>注意（プライバシー・ブラウザ）：</b>LINE内ブラウザではカメラ配信ができません（必ず Safari / Chrome で開いてください）。また配信中は、<strong>一般の方の顔・車のナンバー・個人宅の表札・傷病者</strong>が映り込まないようカメラの向きにご注意ください。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン④：一覧表 -->
+                            <div id="lv-card-table" class="fn-detail-card btn-lv-table is-visible" data-lv-card="table">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン④（一番右）</span>
+                                    <span class="fn-card-pill">▦ 一覧表</span>
+                                    <span class="fn-card-role">本部管理用の表表示・Excel(CSV)出力・印刷</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        災害報告を時系列の表形式でまとめて確認したいとき／大村市や関係機関への報告書作成のためにExcelデータ保存や紙印刷をしたいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>古い報告順の一覧表で確認：</strong>管理番号・日時・分団・位置座標（緯度,経度）・災害内容・状況・写真サムネイル・追加情報（メモ）が、<strong>時系列（古い報告順）</strong>で整然と並びます。写真をタップすると大きく拡大表示できます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>Excelで使えるCSVデータを保存：</strong>表の上にある緑色の <span class="fn-ui-chip green">CSV出力</span> ボタンを押すと、日本語が文字化けしない形式（<code>disaster_report_年月日.csv</code>）でダウンロードされます。そのまま Excel で開いて集計・提出資料作成に使えます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>紙にきれいに印刷する：</strong>表の上にある黒い <span class="fn-ui-chip">印刷する</span> ボタンを押すと、画面の余計なボタンを自動で隠した印刷専用レイアウトで表全体を印刷（またはPDF保存）できます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>一覧表は横幅が広いため、スマホで見る場合は左右にスクロールしてください。CSV出力や印刷はパソコン（本部PC画面）からの操作がとくに見やすくおすすめです。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン⑤：＋ 新規報告 -->
+                            <div id="lv-card-report" class="fn-detail-card btn-lv-report is-visible" data-lv-card="report">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">画面右下の赤いボタン</span>
+                                    <span class="fn-card-pill">＋ 新規報告</span>
+                                    <span class="fn-card-role">写真・位置情報付きの災害報告を作成する</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        現場で冠水・土砂崩れ・倒木などの被害を発見し、本部と全団員へ写真・場所つきで報告を送るとき（パソコンでは画面右上の <span class="fn-ui-chip">＋ 新規報告</span>）。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>必須の3項目を選ぶ：</strong>まず「<span class="fn-ui-chip red">必須</span>」の3つを選びます。
+                                                <div class="fn-sub-buttons">
+                                                    <div><strong>所属分団：</strong>1分団〜15分団（支部名つき）または「その他」から選択します。</div>
+                                                    <div><strong>災害内容：</strong>落石・土砂崩れ・倒木・冠水など <strong>15種類</strong> から選択します（「その他」を選ぶと詳細欄が出ます）。</div>
+                                                    <div><strong>活動状況：</strong>対応中・引き継ぎ・対応不可・差戻し・終了の5種類から選択します。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>写真と位置情報を添付する：</strong><span class="fn-ui-chip">📷 写真を撮影</span>（その場でカメラ起動）または <span class="fn-ui-chip">🖼️ アルバム選択</span>（保存済み写真を複数選択可）で添付すると、通信量節約のため自動で軽量化されます。位置情報は<strong>GPSで自動マーキング</strong>されますが、ズレたときは地図を指でタップして正しい位置へ動かしてください（<span class="fn-ui-chip">現在地を再取得</span> も可能）。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>確認して送信（圏外でも自動保存）：</strong>必要に応じて「追加情報記入（メモ）」を書き、赤い <span class="fn-ui-chip red">確認画面へ</span> を押して内容を確認してから <span class="fn-ui-chip red">送信する</span> を押します。<strong>入力途中でも自動で下書き保存</strong>され、送信時に圏外だった場合は端末の「送信待ち」に安全に保存されて電波回復後に自動送信されます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>入力画面や一覧画面の一番下にある <span class="fn-ui-chip blue">システム運用ポリシー</span> リンクから、いつでも運用ルール（個人情報の写り込み防止やSNS投稿禁止など）を読み返せます。
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 初心者向けQ&A -->
+                        <div class="fn-detail-qa">
+                            <div class="fn-qa-title">❓ 初心者向け よくある質問（Q&amp;A）</div>
+                            <div class="fn-qa-list">
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 合言葉が通らない／最初の「同意する」ボタンが灰色で押せません。</div>
+                                    <div class="fn-qa-a">A. 合言葉入力欄の右端にある「目のマーク」を押して、半角・大文字小文字に間違いがないかご確認ください。運用ポリシー画面の「同意する」ボタンは、本文を<strong>一番下までスクロール</strong>すると押せるようになります。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 電波が届かない場所（圏外）でも報告や地図表示ができますか？</div>
+                                    <div class="fn-qa-a">A. はい。圏外で送信した報告はスマホ内の「送信待ち」に保存され、電波が回復した場所で自動（または黄色いバナーの「今すぐ再送」ボタン）で送信されます。地図については、平常時に「地図表示」右上の <span class="fn-ui-chip orange">オフライン地図を準備</span> から大村市全域を保存しておくと圏外でも表示できます。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 間違えて送信した報告を消したいのに、ゴミ箱（削除）ボタンがありません。</div>
+                                    <div class="fn-qa-a">A. 大切な災害記録を守るため、サーバー送信済みの報告は削除できない仕組みになっています。誤送信や対応完了の際は、カードの <span class="fn-ui-chip blue">✎ 更新</span> ボタンから内容を直して、状況を「終了」または「現場不明 差戻し」に変更してください。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 本部パソコンで開いたままにしておけば、新しい報告やLIVE開始に音で気づけますか？</div>
+                                    <div class="fn-qa-a">A. はい。アプリ上部の表示が <span class="fn-ui-chip">🔊 音ON</span> になっていれば、新着報告やLIVE配信開始のたびに<strong>通知音＋画面上部のポップアップ</strong>でお知らせします。※ブラウザの決まりにより、開いたあとに画面のどこかを1回クリック（タップ）すると通知音が鳴るようになります。</div>
                                 </div>
                             </div>
                         </div>
@@ -2423,7 +3337,7 @@
                                 <div class="step-circle">1</div>
                                 <div>
                                     <h4>火災発生地点と周辺の水利を確認</h4>
-                                    <p>「火災指令」や「水利マップ」を開くと、火点周辺の消火栓（赤）・防火水槽（青）・自然水利（緑）と有効半径円（消火栓100m・防火水槽140m / ホース延長圏300m等）がひと目で確認できます。</p>
+                                    <p>「火災指令」や「水利マップ」を開くと、火点周辺の消火栓（赤）・防火水槽（青）・自然水利（緑）と有効半径円（消火栓・防火水槽ともに半径300m／ホース15本圏）がひと目で確認できます。</p>
                                 </div>
                             </div>
                             <div class="step-row">
@@ -2520,12 +3434,298 @@
                                     </div>
                                     <div class="mock-map-attr">Leaflet | 地理院タイル(淡色)</div>
                                 </div>
-                                <div class="mock-fire-tabs">
-                                    <div class="mock-fire-tab is-active"><span>🗺️</span><span>水利マップ</span></div>
-                                    <div class="mock-fire-tab"><span>🔥</span><span>火災指令</span></div>
-                                    <div class="mock-fire-tab"><span>🚒</span><span>送水計算</span></div>
-                                    <div class="mock-fire-tab"><span>🗂️</span><span>レイヤー</span></div>
-                                    <div class="mock-fire-tab"><span>📍</span><span>現在地</span></div>
+                                <div class="mock-fire-tabs" title="タップすると各ボタンの詳細説明に移動します">
+                                    <div class="mock-fire-tab is-active" onclick="selectFireNaviBtn('map', null, true)"><span>🗺️</span><span>水利マップ</span></div>
+                                    <div class="mock-fire-tab" onclick="selectFireNaviBtn('dispatch', null, true)"><span>🔥</span><span>火災指令</span></div>
+                                    <div class="mock-fire-tab" onclick="selectFireNaviBtn('sim', null, true)"><span>🚒</span><span>送水計算</span></div>
+                                    <div class="mock-fire-tab" onclick="selectFireNaviBtn('layers', null, true)"><span>🗂️</span><span>レイヤー</span></div>
+                                    <div class="mock-fire-tab" onclick="selectFireNaviBtn('gps', null, true)"><span>📍</span><span>現在地</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================
+                         FireNavi 画面下部5ボタン別 詳細操作説明書（初心者向け）
+                    =================================================== -->
+                    <div id="fn-detail-guide" class="fn-detail-section">
+                        <div class="fn-detail-header">
+                            <h4 class="fn-detail-heading">📱 画面下部の5つの操作ボタン くわしい説明書（初心者向け）</h4>
+                            <p class="fn-detail-sub">
+                                スマートフォンで FireNavi を開くと、画面の一番下に <strong>5つのボタン</strong> が並びます。はじめて使う方は、まずこの順番どおりに押してみてください。上の画面イメージ図の下部ボタンをタップしても説明に移動できます。
+                            </p>
+                        </div>
+
+                        <!-- はじめる前に：最初の1回だけの設定＆基本操作 -->
+                        <div class="fn-detail-intro">
+                            <div class="fn-detail-intro-title">🔰 【はじめる前に】最初の1回だけの起動と基本の画面操作</div>
+                            <ul class="fn-detail-intro-list">
+                                <li>
+                                    <span class="fn-step-dot">1</span>
+                                    <span><strong>利用規約に同意：</strong>初めて開いたときだけ利用規約（公務専用・SNS投稿禁止）が出ます。内容を確認してチェックを入れ、<span class="fn-ui-chip">次へ進む</span> を押します。</span>
+                                </li>
+                                <li>
+                                    <span class="fn-step-dot">2</span>
+                                    <span><strong>4桁の暗証番号を入力：</strong>団員専用の4桁の番号を入れて <span class="fn-ui-chip red">🚒 認証してアプリを開始</span> を押します。（<strong>2回目からは入力なしで、すぐ地図が開きます</strong>）</span>
+                                </li>
+                                <li>
+                                    <span class="fn-step-dot">3</span>
+                                    <span><strong>画面の閉じ方・広げ方：</strong>下のボタンを押すと、画面の下半分から説明パネルが開きます。<strong>閉じるとき</strong>はパネル右上の <span class="fn-ui-chip">閉じる ✕</span>（または一番左下の <span class="fn-ui-chip blue">🗺️ 水利マップ</span>）をタップ。<strong>広く見たいとき</strong>はパネル一番上の中央にある横棒（グレーの線）をタップしてください。</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 実物そっくり5ボタン切替バー -->
+                        <div class="fn-detail-nav-wrap">
+                            <div class="fn-detail-nav-guide">
+                                <span class="fn-detail-nav-label">▼ 調べたいボタンをタップ（そのまま下へスクロールしても全部読めます）</span>
+                                <button type="button" class="fn-show-all-btn is-active" data-fn-btn="all" onclick="selectFireNaviBtn('all', this)">📋 5つすべて表示</button>
+                            </div>
+                            <div class="fn-detail-nav" role="tablist" aria-label="FireNavi 画面下部ボタン説明切替">
+                                <button type="button" class="fn-nav-btn" data-fn-btn="map" onclick="selectFireNaviBtn('map', this)">
+                                    <span class="fn-nav-icon">🗺️</span>
+                                    <span>水利マップ</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-fn-btn="dispatch" onclick="selectFireNaviBtn('dispatch', this)">
+                                    <span class="fn-nav-icon">🔥</span>
+                                    <span>火災指令</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-fn-btn="sim" onclick="selectFireNaviBtn('sim', this)">
+                                    <span class="fn-nav-icon">🚒</span>
+                                    <span>送水計算</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-fn-btn="layers" onclick="selectFireNaviBtn('layers', this)">
+                                    <span class="fn-nav-icon">🗂️</span>
+                                    <span>レイヤー</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-fn-btn="gps" onclick="selectFireNaviBtn('gps', this)">
+                                    <span class="fn-nav-icon">📍</span>
+                                    <span>現在地</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5つのボタン別詳細カード -->
+                        <div class="fn-detail-cards">
+
+                            <!-- ボタン①：水利マップ -->
+                            <div id="fn-card-map" class="fn-detail-card btn-map is-visible" data-fn-card="map">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン①（一番左）</span>
+                                    <span class="fn-card-pill">🗺️ 水利マップ</span>
+                                    <span class="fn-card-role">地図に戻る・水利をくわしく調べる</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        開いていたパネルを閉じて広い地図に戻りたいとき／消火栓や防火水槽の場所・容量・道順を調べたいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>地図を動かす・拡大する：</strong>指1本でなぞると地図が動きます。2本指で広げると拡大、つまむと縮小します。指2本の操作が苦手な方は、地図左上の <span class="fn-ui-chip">＋</span> <span class="fn-ui-chip">－</span> ボタンでも拡大・縮小できます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>水利マークをタップして詳細を見る：</strong>地図上の赤い丸（消火栓）・青い四角（防火水槽）・水色マーク（その他水利）を指で1回タップすると、名前や備考（容量など）と下の3つのボタンが出てきます。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip">◎ 300m圏</span> … その水利からホース15本（300m）で届く範囲の円を表示します。（地図の何もない所をタップすると消えます）</div>
+                                                    <div><span class="fn-ui-chip blue">🚒 送水計算</span> … その水利を使う設定で、中継送水の計算画面へそのまま移動します。</div>
+                                                    <div><span class="fn-ui-chip green">🧭 ナビ</span> … Googleマップが開き、その水利までの道案内をすぐ開始します。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>名前検索と表示の絞り込み：</strong>地図の上にある <span class="fn-ui-chip">水利番号・施設名・備考で検索...</span> 欄に文字を入れると、目的の水利へ一発で移動できます。さらに一番上の「消火栓」「防火水槽」「その他水利」などの丸いボタンをタップすると、表示ON／OFFをかんたんに切り替えられます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>どのボタンを開いたあとでも、「地図が隠れてわからなくなった！」と思ったら、一番左下の <span class="fn-ui-chip blue">🗺️ 水利マップ</span> を押せばいつでも元の広い地図に戻れます。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン②：火災指令 -->
+                            <div id="fn-card-dispatch" class="fn-detail-card btn-dispatch is-visible" data-fn-card="dispatch">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン②（左から2番目）</span>
+                                    <span class="fn-card-pill">🔥 火災指令</span>
+                                    <span class="fn-card-role">火点の確認・近い水利・ロック画面通知</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        火災が発生したときに火点と一番近い水利をすぐ知りたいとき／事前に火災メールの通知設定をしておきたいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>火災発生時の自動表示：</strong>県央消防本部から災害メールが届くと、地図の中央に🔥マークと赤い緊急バナーが自動で表示されます。バナーの <span class="fn-ui-chip red">🎯 火点へ移動</span> や <span class="fn-ui-chip red">📋 詳細・水利</span> を押すと、火点から近い順に<strong>6件の消防水利</strong>が一覧で出ます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>近い水利から送水計算へ一発連携：</strong>一覧に出た水利を1回タップするだけで、火点からその水利まで線が引かれ、そのまま「送水計算」へ自動で引き継がれます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>メールが届かない・手動で試したいとき：</strong>パネル内の <span class="fn-ui-chip red">🎯 地図タップで火点指定へ</span> または <span class="fn-ui-chip">🏠 住所で火点指定</span> を押して手動で火点を立てられます。メール本文を貼り付けて <span class="fn-ui-chip red">🔥 メールを解析して火点を中央表示</span> を押すこともできます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">4</span>
+                                            <div class="fn-step-content">
+                                                <strong>【事前におすすめ】ロック画面通知の設定：</strong>パネルを下にスクロールして <span class="fn-ui-chip">🔔 通知を許可する</span> を押しておくと、<strong>アプリを閉じていても・画面が暗くても</strong>火災メール受信時に音とバイブでお知らせします。<span class="fn-ui-chip blue">📱 5秒後にテスト通知</span> を押してすぐ画面を消すと、本当に鳴るか事前に実験できます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>テストや練習で <span class="fn-ui-chip">サンプル読込</span> を押しても、<strong>自分のスマホ画面にだけ表示される</strong>ため、他の団員のスマホに通知が飛ぶことはありません。安心してお試しください。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン③：送水計算 -->
+                            <div id="fn-card-sim" class="fn-detail-card btn-sim is-visible" data-fn-card="sim">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン③（真ん中）</span>
+                                    <span class="fn-card-pill">🚒 送水計算</span>
+                                    <span class="fn-card-role">ホース本数・ポンプ圧・中継位置を自動計算</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        火点までホースが何本必要か、ポンプ圧力はいくらか、中継ポンプが必要かを知りたいとき（平常時の分団訓練にも大活躍）。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>火点の場所を指定する：</strong>パネル上部の <span class="fn-ui-chip red">🎯 地図タップで火点指定</span> を押したあと、地図上の燃えている場所をタップします。または住所欄に「上諏訪町1711」のように入力して <span class="fn-ui-chip red">🔍 住所で火点指定</span> を押しても設定できます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>最寄り水利と中継位置が自動で表示される：</strong>火点から一番近い水利が自動で選ばれ、地図上にホースの延長ルートと中継ポンプ推奨位置（🚒マーク）が出ます。別の水利を使いたいときは、地図上の好きな水利をタップして <span class="fn-ui-chip blue">🚒 送水計算</span> を押せば変更できます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>必要圧力と条件を微調整する：</strong>必要な元ポンプ圧力（MPa）と「✅ 単独送水可能／⚠️ 要・中継送水」の判定が大きく表示されます。パネルを下にスクロールすると、①ホース口径（65mm／50mm）・②筒先本数（1本／2本分岐）・③ノズル圧（0.40〜0.50MPa）・④ホース本数（1本＝20m）・⑤高低差（国土地理院データから自動取得・手動変更可）を自由に調整できます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>計算の線を消して戻すとき：</b>地図上部の青いバーにある <span class="fn-ui-chip red">🗑️ 消去（通常マップへ）</span> か、パネル内の <span class="fn-ui-chip">🗑️ 消去</span> をタップすれば、通常の地図へきれいに戻ります。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン④：レイヤー -->
+                            <div id="fn-card-layers" class="fn-detail-card btn-layers is-visible" data-fn-card="layers">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン④（右から2番目）</span>
+                                    <span class="fn-card-pill">🗂️ レイヤー</span>
+                                    <span class="fn-card-role">地図の表示切替・航空写真・圏外用保存</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        AEDやレスキューポイントを見たいとき／航空写真で建物や道幅を確認したいとき／電波のない山間部に備えて地図を保存したいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>半径300m円の一括表示：</strong>「消火栓 半径300m円」「防火水槽 半径300m円」にチェックを入れると、すべての水利の300m圏を一斉に表示できます。消したいときは右上の <span class="fn-ui-chip">円を全て消去</span> をタップします。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>表示する情報（全9種類）のON／OFF：</strong>消火栓・防火水槽・その他水利・消防詰所・分団管轄区域・AED・大村／鹿島レスキューポイント・登山道をチェックで自由に切り替えられます。<span class="fn-ui-chip">全てON</span> <span class="fn-ui-chip">全てOFF</span> ボタンもあります。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>背景地図を航空写真などに切り替え：</strong><span class="fn-ui-chip">地理院 淡色地図</span>（標準）・<span class="fn-ui-chip">地理院 標準地図</span>・<span class="fn-ui-chip">地理院 航空写真</span>（建物の形や道幅の確認に便利）・<span class="fn-ui-chip">OpenStreetMap</span> の4種類から選べます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">4</span>
+                                            <div class="fn-step-content">
+                                                <strong>【事前準備おすすめ】オフライン地図保存：</strong>おうちや詰所のWi-Fiにつながる場所で <span class="fn-ui-chip blue">📥 大村市全域をオフライン保存（標準：約15秒）</span> を1回押しておくと、電波の届かない山間部や災害時の通信障害中でも、地図と全水利データが問題なく表示されます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>画面がマークで混み合って見づらいときは、「全てOFF」を押してから必要な項目（消火栓・防火水槽など）だけONにすると、とてもスッキリ見やすくなります。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン⑤：現在地 -->
+                            <div id="fn-card-gps" class="fn-detail-card btn-gps is-visible" data-fn-card="gps">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン⑤（一番右）</span>
+                                    <span class="fn-card-pill">📍 現在地</span>
+                                    <span class="fn-card-role">今いる場所（GPS）へ地図を移動</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        出動先や水利点検の現場で、「いま自分が立っている場所のすぐ近くに、どの消火栓や防火水槽があるか」を一瞬で確認したいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>1回タップするだけで移動：</strong><span class="fn-ui-chip green">📍 現在地</span> を押すと、スマートフォンのGPSを使って現在地を探し、地図の真ん中に自分の場所（青い丸と誤差の円）を表示します。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>うまく表示されないときのチェック：</strong>最初に「位置情報の利用を許可しますか？」と画面に出たら、必ず <span class="fn-ui-chip green">許可</span> を選んでください。それでも出ない場合は、スマホ本体の「設定」アプリで <strong>位置情報（GPS）がON</strong> になっているか確認してください。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>建物の中や地下などではGPSの電波が届きにくく、少し離れた場所が表示されることがあります。正確な位置を出したいときは、少し外へ出てからもう一度 <span class="fn-ui-chip green">📍 現在地</span> を押してみてください。
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- はじめて使う方のよくある質問（Q&A） -->
+                        <div class="fn-detail-qa">
+                            <div class="fn-qa-title">❓ はじめて使う方のよくある質問（Q&amp;A）</div>
+                            <div class="fn-qa-list">
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 下から開いた画面を閉じて、元の地図に戻すには？</div>
+                                    <div class="fn-qa-a">A. パネル右上の <span class="fn-ui-chip">閉じる ✕</span> を押すか、画面一番左下の <span class="fn-ui-chip blue">🗺️ 水利マップ</span> をタップすると、いつでも元の広い地図に戻れます。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 文字や下の方のボタンが切れて見えません。</div>
+                                    <div class="fn-qa-a">A. パネルの中を<strong>指で上になぞってスクロール</strong>すると続きが表示されます。また、パネル一番上の中央にある横棒（グレーの線）をタップすると、パネル自体を広く開くことができます。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 練習で火点や送水計算をいじっても、他の団員に通知は飛びませんか？</div>
+                                    <div class="fn-qa-a">A. <strong>飛びません。</strong>「火災指令」のサンプル読込や「送水計算」の操作は、すべてご自身のスマートフォン画面の中だけで動いていますので、安心して何度でも練習してください。</div>
                                 </div>
                             </div>
                         </div>
@@ -2677,11 +3877,309 @@
                                     <div class="mock-search-gps-btn">🎯 現在地</div>
                                     <div class="mock-search-gsi-badge">地理院地図</div>
                                 </div>
-                                <div class="mock-search-tabs">
-                                    <div class="mock-search-tab"><span>▷</span><span>活動報告</span></div>
-                                    <div class="mock-search-tab is-active"><span>📍</span><span>地図</span></div>
-                                    <div class="mock-search-tab"><span>✉</span><span>指示履歴</span></div>
-                                    <div class="mock-search-tab"><span>✈</span><span>送信待ち</span></div>
+                                <div class="mock-search-tabs" title="タップすると各ボタンの詳細説明に移動します">
+                                    <div class="mock-search-tab" onclick="selectSearchBtn('report', null, true)"><span>▷</span><span>活動報告</span></div>
+                                    <div class="mock-search-tab is-active" onclick="selectSearchBtn('map', null, true)"><span>📍</span><span>地図</span></div>
+                                    <div class="mock-search-tab" onclick="selectSearchBtn('messages', null, true)"><span>✉</span><span>指示履歴</span></div>
+                                    <div class="mock-search-tab" onclick="selectSearchBtn('queue', null, true)"><span>✈</span><span>送信待ち</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================
+                         Search 画面下部ボタン＆役割別 詳細操作説明書（初心者向け）
+                    =================================================== -->
+                    <div id="sr-detail-guide" class="fn-detail-section theme-search">
+                        <div class="fn-detail-header">
+                            <h4 class="fn-detail-heading">📱 画面下部の4つの操作ボタン ＆ 役割別 くわしい説明書（初心者向け）</h4>
+                            <p class="fn-detail-sub">
+                                スマートフォンで「捜索班リーダー画面」を開くと、画面の一番下に <strong>4つのボタン</strong> が並びます。さらに閲覧専用の <strong>「同行者画面」</strong> や <strong>「本部指令画面」</strong> の使い方もまとめて確認できます。上の画面イメージ図の下部ボタンをタップしても説明に移動できます。
+                            </p>
+                        </div>
+
+                        <!-- はじめる前に：最初の起動（役割えらび）と基本の準備 -->
+                        <div class="fn-detail-intro">
+                            <div class="fn-detail-intro-title">🔰 【はじめる前に】最初の起動（役割えらび）と基本の準備</div>
+                            <ul class="fn-detail-intro-list">
+                                <li>
+                                    <span class="fn-step-dot">1</span>
+                                    <span><strong>登録・暗証番号なしですぐ起動：</strong>個人名やパスワードの入力は不要です。アプリを開いたら最初に「現場の団員」は <span class="fn-ui-chip blue">活動団員 画面</span>、「指揮本部」は <span class="fn-ui-chip">本部指令 画面</span> を選びます。</span>
+                                </li>
+                                <li>
+                                    <span class="fn-step-dot">2</span>
+                                    <span><strong>「リーダー」か「同行者」かを選ぶ：</strong>現場で報告ボタンを押す担当（1班に1名）は <span class="fn-ui-chip blue">捜索班リーダー 画面</span>、一緒に歩いて地図や状況を見るだけの方は誤送信のない <span class="fn-ui-chip green">捜索班同行者 画面</span> を選びます。</span>
+                                </li>
+                                <li>
+                                    <span class="fn-step-dot">3</span>
+                                    <span><strong>所属名の入力と通知ON：</strong>リーダー画面に入ったら上部の <strong>「所属記入」</strong> 欄に班名や分団名（例：1班、15分団）を入力します。上部に <span class="fn-ui-chip yellow">通知を許可する</span> が出たら許可しておくと、画面が暗くても緊急指示が届きます（普段は右上の <span class="fn-ui-chip green">🔔 通知ON</span> を押してOFFにもできます）。</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 実物そっくりボタン切替バー -->
+                        <div class="fn-detail-nav-wrap">
+                            <div class="fn-detail-nav-guide">
+                                <span class="fn-detail-nav-label">▼ 調べたいボタンをタップ（そのまま下へスクロールしても全部読めます）</span>
+                                <button type="button" class="fn-show-all-btn is-active" data-sr-btn="all" onclick="selectSearchBtn('all', this)">📋 すべて表示</button>
+                            </div>
+                            <div class="fn-detail-nav" role="tablist" aria-label="Search 操作ボタン説明切替">
+                                <button type="button" class="fn-nav-btn" data-sr-btn="report" onclick="selectSearchBtn('report', this)">
+                                    <span class="fn-nav-icon">▷</span>
+                                    <span>活動報告</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-sr-btn="map" onclick="selectSearchBtn('map', this)">
+                                    <span class="fn-nav-icon">📍</span>
+                                    <span>地図</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-sr-btn="messages" onclick="selectSearchBtn('messages', this)">
+                                    <span class="fn-nav-icon">✉️</span>
+                                    <span>指示履歴</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-sr-btn="queue" onclick="selectSearchBtn('queue', this)">
+                                    <span class="fn-nav-icon">✈️</span>
+                                    <span>送信待ち</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-sr-btn="roles" onclick="selectSearchBtn('roles', this)">
+                                    <span class="fn-nav-icon">👥</span>
+                                    <span>同行者・本部</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5つのボタン別詳細カード -->
+                        <div class="fn-detail-cards">
+
+                            <!-- ボタン①：活動報告 -->
+                            <div id="sr-card-report" class="fn-detail-card btn-sr-report is-visible" data-sr-card="report">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン①（一番左）</span>
+                                    <span class="fn-card-pill">▷ 活動報告</span>
+                                    <span class="fn-card-role">捜索の開始・終了と6種類の状況報告</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        捜索を始めるとき／異状なし・要救助者発見・救助要請・危険箇所を本部と全班に知らせるとき／捜索を終えるとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>まずは「捜索開始」を押す：</strong>所属名を入力してから <span class="fn-ui-chip blue">捜索開始</span> を押すと確認のプッシュ音が鳴り、ボタンが青く点滅する <span class="fn-ui-chip blue">現在地報告(ボタンを押して下さい)</span> に変わります。地図上に青い <strong>「開始」</strong> ピンが立ち、以降は10分おきに自動で足跡の丸点が記録されます（※「捜索開始」を押す前は他の報告ボタンは押せない安全設計です）。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>6つの大きなボタンの使い分け：</strong>状況に合わせて以下のボタンを押して報告します。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip blue">捜索開始 / 現在地報告</span> … 1回目は地図に「開始」ピンを立て、2回目以降は押した場所を足跡の丸点として報告します。</div>
+                                                    <div><span class="fn-ui-chip green">異状なし</span> … 担当エリアに異常がないことを報告します（地図に緑の「無事」ピン）。</div>
+                                                    <div><span class="fn-ui-chip yellow">要救助者を発見</span> … 行方不明者を見つけたときに押します（地図に黄の「発見」ピン・全端末へ警報音で通知）。</div>
+                                                    <div><span class="fn-ui-chip red">救助要請（応援）</span> … ケガや緊急応援が必要なときに押します（地図に赤の「要請」ピンが点滅・全端末へ強い3連警報音で通知）。</div>
+                                                    <div><span class="fn-ui-chip purple">危険箇所（滑落注意）</span> … 崖・滑落危険・通行不可などを共有します（地図に紫の「危険」ピン。通常のピンが72時間保持なのに対し、<strong>危険箇所は無期限で残ります</strong>）。</div>
+                                                    <div><span class="fn-ui-chip">捜索終了</span> … 下山・捜索完了時に押します（地図に灰色の「終了」ピンが残り、10分おきの自動記録も止まります）。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>文字で伝える（伝達事項）：</strong>画面上部の <strong>「伝達事項」</strong> 欄に短い文章（最大約30文字・例：「倒木あり通行不可」）を入力し、右の送信ボタン <span class="fn-ui-chip orange">✈️</span> を押すか、そのまま報告ボタンを押すと、文章付きで本部・全班へポップアップと警報音で届きます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>報告を押して「送信キューに保存しました」と表示されれば記録完了です。電波のない山中でもスマホ内に安全に保護され、電波や衛星が通じ次第自動で届きます。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン②：地図 -->
+                            <div id="sr-card-map" class="fn-detail-card btn-sr-map is-visible" data-sr-card="map">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン②（左から2番目）</span>
+                                    <span class="fn-card-pill">📍 地図</span>
+                                    <span class="fn-card-role">オフライン地形図保存・全班の位置とピン確認</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        山に入る前にオフライン用の地形図を保存するとき／自分や他班の位置・足跡・報告ピンを確認するとき／間違えて打ったピンを消すとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>【山に入る前におすすめ】オフライン地図を一括保存：</strong>自宅や詰所のWi-Fi環境で、地図左上の <span class="fn-ui-chip orange">多良岳山系全域を一括保存</span> を1回押しておきます。大村市・鹿島市・諫早市・嬉野市・太良町にまたがる多良岳山系の詳細地形図（等高線・登山道・谷筋）が端末に保存され、<strong>完全に圏外の山中でも地図が鮮明に表示されます</strong>（左上に「オフライン地図: ○○枚」と表示されます）。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>地図の操作と自分の現在地：</strong>指1本で地図を動かし、2本指で拡大・縮小します（右上の <span class="fn-ui-chip">＋</span> <span class="fn-ui-chip">－</span> でも操作可能）。自分の位置は <strong>青い丸印</strong> で表示され、右下の <span class="fn-ui-chip blue">🎯 現在地</span> ボタンを押すと一発で自分の位置へ移動します。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>地図上のマークの見方：</strong>活動中の班は <strong>班ごとの色＋図形付きの名前ラベル</strong>、10分おきに歩いた跡は <strong>白い枠の小さな丸点（足跡ドット）</strong> で表示されます。報告ピンは <strong>種類で色分け・班ごとに図形の形（丸・四角・ひし形・三角など）</strong> が変わるため、どの班の報告かひと目で分かります（通常ピンと足跡ドットは <strong>72時間＝3日間</strong> 保持、紫の「危険」ピンは無期限）。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">4</span>
+                                            <div class="fn-step-content">
+                                                <strong>間違えたピンを1つだけ削除：</strong>誤って押したピンは、地図上のそのピンを <strong>指で長押し（約0.7秒）</strong> すると確認画面が出て、1つずつ削除できます（本部や他班の地図からも消えます）。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>他班から報告ポップアップが届いたときは、画面内の <span class="fn-ui-chip">📍 地図で位置を確認</span> を押すと、その場所へ自動でズーム移動します。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン③：指示履歴 -->
+                            <div id="sr-card-messages" class="fn-detail-card btn-sr-messages is-visible" data-sr-card="messages">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン③（右から2番目）</span>
+                                    <span class="fn-card-pill">✉️ 指示履歴</span>
+                                    <span class="fn-card-role">本部からの緊急指示と未読の確認</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        本部から届いた緊急指示や連絡をあとから見返したいとき／赤い点滅マークがついた未読の指示を確認したいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>緊急指示が届いたとき：</strong>アプリを開いている間に本部から指示が届くと、画面に大きな警告モーダルと警報音・バイブが作動します。内容を確認して閉じると、その指示がこの一覧に自動で保存されます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>未読マーク（赤い点滅）の確認：</strong>まだ確認していない指示があると、画面下部の <span class="fn-ui-chip red">✉️ 指示履歴</span> に <strong>赤い丸（点滅）</strong> が表示されます。タップして最新順に内容を確認してください。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>アプリを閉じていても受け取るには：</strong>ホーム画面に追加したアイコンから起動し、通知を「許可」かつ画面上部のボタンを <span class="fn-ui-chip green">🔔 通知ON</span> にしておくと、アプリを閉じていても画面が暗くてもロック画面に本部指示が届きます（iPhone は iOS 16.4 以降対応）。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>普段の日や訓練終了後に通知音を止めたいときは、画面上部の <span class="fn-ui-chip green">🔔 通知ON</span> を1回タップして <span class="fn-ui-chip">🔕 通知OFF</span> にしてください。必要なときにすぐONへ戻せます。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ボタン④：送信待ち -->
+                            <div id="sr-card-queue" class="fn-detail-card btn-sr-queue is-visible" data-sr-card="queue">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">ボタン④（一番右）</span>
+                                    <span class="fn-card-pill">✈️ 送信待ち</span>
+                                    <span class="fn-card-role">圏外データの保護と衛星・電波での自動送信</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        圏外の山中で報告ボタンを押したあと、本部へ届いたか確認したいとき／電波や衛星が通じる場所に出た瞬間にすぐ送信したいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>未送信件数と送信完了の確認：</strong>圏外で報告を押すと、画面下部の <span class="fn-ui-chip orange">✈️ 送信待ち</span> にオレンジ色の数字（件数）がつきます。すべて送り終えると画面に <strong>「保留データなし」</strong>（緑のチェック）と表示されます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>基本はそのまま持ち歩くだけで自動送信：</strong>未送信データがある間、アプリが裏側で <strong>3秒間隔</strong> で全自動再送を行います。空が開けて衛星通信や携帯電波が一瞬でも通じると、自動で本部・他班へ送信されます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>今すぐ送りたいときは「手動再試行」：</strong>見晴らしの良い尾根や電波が入る場所に出たら、右上の <span class="fn-ui-chip orange">🔄 手動再試行</span> を押すと、その場で通信疎通テストと即時送信を行います。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>画面一番上の通信状態は <span class="fn-ui-chip green">オンライン</span>・<span class="fn-ui-chip green">衛星接続中</span>・<span class="fn-ui-chip yellow">オフライン</span> の3段階で自動表示されます。圏外でもデータは消えませんので安心して活動を続けてください。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- カード⑤：同行者・本部 -->
+                            <div id="sr-card-roles" class="fn-detail-card btn-sr-roles is-visible" data-sr-card="roles">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">役割別ガイド</span>
+                                    <span class="fn-card-pill">👥 同行者・本部</span>
+                                    <span class="fn-card-role">閲覧専用の同行者画面と本部指令画面の使い方</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        報告担当ではない同行メンバーが地図や本部指示を見たいとき／指揮本部（PC・タブレット・スマホ）で全班の監視や指示送信・後片付けを行うとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>【捜索班同行者 画面（閲覧専用）】の使い方：</strong>同じ班のリーダー以外の団員は <span class="fn-ui-chip green">捜索班同行者 画面</span> を選びます。送信・削除ボタンがない安全な閲覧専用で、画面下部の3つのタブを切り替えて使います。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip green">📍 地図</span> … 全班の位置・足跡・ピンと自分の現在地を確認（オフライン地図の一括保存も可能）。</div>
+                                                    <div><span class="fn-ui-chip green">👥 各班の状況</span> … 活動中の班一覧と最新履歴を確認。各班の <span class="fn-ui-chip">🧭 地図で確認</span> で該当位置へ移動。</div>
+                                                    <div><span class="fn-ui-chip green">✉️ 本部指示</span> … 本部からの全体指示を確認（タップすると既読になります）。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>【本部指令 画面】の監視・指示送信：</strong>起動画面の <span class="fn-ui-chip">本部指令 画面</span> では、スマホは上部の <strong>地図モニター／団員・指示／受信履歴</strong> の3タブ、PCは左の指令パネルと右の地図の境目をドラッグして幅調整（または <span class="fn-ui-chip">地図全画面</span>）できます。宛先（全員または特定の班）と文章を入れて <span class="fn-ui-chip orange">✈️ 指令を送信</span> を押すと、全対象端末へ通知・警報が届きます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>活動終了後の後片付け（一括削除・個別削除）：</strong>受信履歴のゴミ箱ボタン <span class="fn-ui-chip red">🗑️</span> を押すと、<span class="fn-ui-chip purple">危険箇所ピンを残して削除（通常）</span> と <span class="fn-ui-chip red">危険箇所も含めすべて完全削除（初期化）</span> を選べます。また指令パネル下の <span class="fn-ui-chip">🗑️ 本部指令履歴を一括削除</span> で全団員端末の指示履歴もまとめて消去できます（オフライン時に削除しても電波復帰時に自動同期されます）。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>本部画面の地図上でも、ピンを長押し（PCは右クリック）すると1つずつ個別に削除できます。本部でスマホを据え置き運用する際は、充電ケーブルにつないで自動ロックを「なし」にしておくと確実です。
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- はじめて使う方のよくある質問（Q&A） -->
+                        <div class="fn-detail-qa">
+                            <div class="fn-qa-title">❓ はじめて使う方のよくある質問（Q&amp;A）</div>
+                            <div class="fn-qa-list">
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 「異状なし」などを押しても「捜索開始ボタンを押してから報告してください」と出ます。</div>
+                                    <div class="fn-qa-a">A. 活動開始の位置を確実に残すため、最初に必ず青色の <span class="fn-ui-chip blue">捜索開始</span> を1回押す仕組みです。押すとボタンが「現在地報告」に変わり、すべての報告と伝達事項が使えるようになります。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 同じ班の全員が「捜索班リーダー画面」を使っても大丈夫ですか？</div>
+                                    <div class="fn-qa-a">A. 同じ班で複数人が送信すると地図上に班名やピンが重複してしまうため、<strong>報告担当の1名だけが「捜索班リーダー画面」</strong>を使い、他のメンバーは <strong>「捜索班同行者画面（閲覧専用）」</strong> をお使いください。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. iPhoneで通知音やボタンのプッシュ音が鳴らず、バイブだけになります。</div>
+                                    <div class="fn-qa-a">A. iPhone本体左側面の <strong>マナーモード（消音）スイッチがオレンジ色</strong> になっていると、iOSの仕様で音が消音されます。スイッチを切り替えてマナーモードを解除し、音量を上げてください。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 電波のない山中でアプリを閉じてしまいましたが、保存した地図やピンは消えますか？</div>
+                                    <div class="fn-qa-a">A. <strong>消えません。</strong>事前に一括保存した多良岳山系の地図、報告ピン・足跡ドット、未送信データ（送信待ち）はすべてスマホの中に自動保存されているため、圏外で開き直してもそのまま続きから使えます。</div>
                                 </div>
                             </div>
                         </div>
@@ -2747,7 +4245,7 @@
                                 <div class="step-circle">2</div>
                                 <div>
                                     <h4>「緊急」「避難所」「救命」タブで状況を聞き取る</h4>
-                                    <p>下部の「🚒 緊急」「🏫 避難所」「💗 救命」タブから確認カードを選び、「ケガ・体調が悪いですか？」「歩けますか？」などの質問を大きく表示します。相手に「はい／いいえ」ボタンを押してもらうことで正確に状況を聞き取れます（画面反転「↻」や音声読み上げ「🔊」、回答の「一覧」確認にも対応）。</p>
+                                    <p>下部の「🚒 緊急」「🏫 避難所」「❤️ 救命」タブから確認カードを選び、「ケガ・体調が悪いですか？」「歩けますか？」などの質問を大きく表示します。相手に「はい／いいえ」ボタンを押してもらうことで正確に状況を聞き取れます（画面反転「↻」や音声読み上げ「🔊」、回答の「一覧」確認にも対応）。</p>
                                 </div>
                             </div>
                             <div class="step-row">
@@ -2773,8 +4271,8 @@
                                     <!-- 上部質問カード -->
                                     <div class="mock-link-question-card">
                                         ケガ・体調が悪いですか？
-                                        <span class="mock-link-flip-btn" aria-hidden="true">↻</span>
-                                        <span class="mock-link-speaker" aria-hidden="true">🔊</span>
+                                        <span class="mock-link-flip-btn" title="180度反転の説明を見る" onclick="selectLinkBtn('tools', null, true)">↻</span>
+                                        <span class="mock-link-speaker" title="音声再読上の説明を見る" onclick="selectLinkBtn('tools', null, true)">🔊</span>
                                     </div>
                                     <!-- 中段：特大2択ボタン -->
                                     <div class="mock-link-yesno">
@@ -2791,10 +4289,10 @@
                                     <div style="display:flex; flex-direction:column; gap:0.4rem;">
                                         <div class="mock-link-divider"></div>
                                         <div class="mock-link-cats">
-                                            <div class="mock-link-cat is-active">🚒 緊急</div>
-                                            <div class="mock-link-cat">🏫 避難所</div>
-                                            <div class="mock-link-cat">📢 伝える</div>
-                                            <div class="mock-link-cat">💗 救命</div>
+                                            <div class="mock-link-cat is-active" onclick="selectLinkBtn('fire', null, true)">🚒 緊急</div>
+                                            <div class="mock-link-cat" onclick="selectLinkBtn('admin', null, true)">🏫 避難所</div>
+                                            <div class="mock-link-cat" onclick="selectLinkBtn('tell', null, true)">📢 伝える</div>
+                                            <div class="mock-link-cat" onclick="selectLinkBtn('cpr', null, true)">❤️ 救命</div>
                                         </div>
                                         <div class="mock-link-grid">
                                             <div class="mock-link-tile is-selected">
@@ -2826,10 +4324,312 @@
                                         <div class="mock-link-abar">
                                             <span class="mock-link-abar-label">相手の回答:</span>
                                             <span class="mock-link-abar-val">未回答</span>
-                                            <span class="mock-link-mini-btn" style="background:#dc2626;">一覧</span>
+                                            <span class="mock-link-mini-btn" style="background:#dc2626;" onclick="selectLinkBtn('tools', null, true)">一覧</span>
                                             <span class="mock-link-mini-btn" style="background:#374151;">クリア</span>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================
+                         Link 詳細操作説明書（4つの操作タブ ＆ 便利ボタン・初心者向け）
+                    =================================================== -->
+                    <div id="lk-detail-guide" class="fn-detail-section theme-link">
+                        <div class="fn-detail-header">
+                            <h4 class="fn-detail-heading">📱 4つの操作タブ ＆ 画面の便利ボタン くわしい説明書（初心者向け）</h4>
+                            <p class="fn-detail-sub">
+                                Link 大村市消防団は、画面の下側（団員側）にある <strong>4つのタブ</strong> で「聞き取り」「伝える」「救命」を素早く切り替えて使います。上のスマホ画面イメージ図のタブやボタン（↻・🔊・一覧）をタップしても、それぞれのくわしい説明へすぐ移動できます。
+                            </p>
+                        </div>
+
+                        <!-- はじめる前に：最初の起動（言語えらび）と基本の構え方 -->
+                        <div class="fn-detail-intro">
+                            <div class="fn-detail-intro-title">🔰 【はじめる前に】最初の起動（言語えらび）と基本の構え方</div>
+                            <ul class="fn-detail-intro-list">
+                                <li>
+                                    <span class="fn-step-dot">1</span>
+                                    <span><strong>登録・暗証番号なし＆圏外でも起動：</strong>個人情報の入力やログインは不要です。一度ホーム画面に追加しておけば、電波が届かない被災現場でも <strong>全24ヶ国語</strong> の画面・ボタンがそのまま動きます。最初に24ヶ国の国旗一覧が表示されます。</span>
+                                </li>
+                                <li>
+                                    <span class="fn-step-dot">2</span>
+                                    <span><strong>相手に国旗を指差してもらう：</strong>国旗一覧画面の右上にも <span class="fn-ui-chip">↻ 反転</span> ボタンがあります。スマホを相手に向けて国旗を選んでもらってください。日本人の聴覚障害者（聾唖者）や高齢の方には <span class="fn-ui-chip green">日本（日本語）</span> を選ぶと、大きな文字の筆談ボードとして使えます。</span>
+                                </li>
+                                <li>
+                                    <span class="fn-step-dot">3</span>
+                                    <span><strong>上下2分割の対面レイアウト：</strong>画面の <strong>上半分（黒）が相手に見せるエリア</strong>、<strong>下半分（グレー）が団員が操作するエリア</strong> です。向かい合って使うときは上部の <span class="fn-ui-chip">↻ 反転</span> を押すと、相手側（上半分）だけを180度くるっと回転させられます。</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 実物そっくりボタン切替バー -->
+                        <div class="fn-detail-nav-wrap">
+                            <div class="fn-detail-nav-guide">
+                                <span class="fn-detail-nav-label">▼ 調べたいタブ・ボタンをタップ（そのまま下へスクロールしても全部読めます）</span>
+                                <button type="button" class="fn-show-all-btn is-active" data-lk-btn="all" onclick="selectLinkBtn('all', this)">📋 すべて表示</button>
+                            </div>
+                            <div class="fn-detail-nav" role="tablist" aria-label="Link 操作タブ説明切替">
+                                <button type="button" class="fn-nav-btn" data-lk-btn="fire" onclick="selectLinkBtn('fire', this)">
+                                    <span class="fn-nav-icon">🚒</span>
+                                    <span>緊急</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-lk-btn="admin" onclick="selectLinkBtn('admin', this)">
+                                    <span class="fn-nav-icon">🏫</span>
+                                    <span>避難所</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-lk-btn="tell" onclick="selectLinkBtn('tell', this)">
+                                    <span class="fn-nav-icon">📢</span>
+                                    <span>伝える</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-lk-btn="cpr" onclick="selectLinkBtn('cpr', this)">
+                                    <span class="fn-nav-icon">❤️</span>
+                                    <span>救命</span>
+                                </button>
+                                <button type="button" class="fn-nav-btn" data-lk-btn="tools" onclick="selectLinkBtn('tools', this)">
+                                    <span class="fn-nav-icon">🔧</span>
+                                    <span>便利機能</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5つのボタン別詳細カード -->
+                        <div class="fn-detail-cards">
+
+                            <!-- タブ①：緊急 -->
+                            <div id="lk-card-fire" class="fn-detail-card btn-lk-fire is-visible" data-lk-card="fire">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">タブ①（一番左）</span>
+                                    <span class="fn-card-pill">🚒 緊急</span>
+                                    <span class="fn-card-role">命に関わる状況を「はい／いいえ」で聞き取る（全6枚）</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        被災直後の現場で、相手のケガ・歩けるかどうか・家の中に残っている人・持病・妊娠・倒壊物の下敷きの有無を、短い質問ですぐに確認したいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>6つの質問カードから選ぶ：</strong>カードをタップすると、上半分に相手の言語で大きな質問が表示され、自動で音声が読み上げられます。団員側の黄色い文字欄に日本語の質問文が表示されるので、何を確認しているか一目でわかります。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip red">ケガ体調確認</span> … ケガや体調不良がないか確認（「はい」で痛む部位を複数選択できます）。</div>
+                                                    <div><span class="fn-ui-chip green">歩行可否</span> … 自分の足で歩けるかどうかを確認します。</div>
+                                                    <div><span class="fn-ui-chip yellow">屋内残留</span> … 家の中にまだ人が残っていないか確認（「はい」で1人〜6人以上を選べます）。</div>
+                                                    <div><span class="fn-ui-chip purple">持病確認</span> … 心臓病・糖尿病・高血圧・喘息などの持病を確認（「はい」で病名を選択）。</div>
+                                                    <div><span class="fn-ui-chip red">妊娠確認</span> … 妊娠中かどうかを配慮して確認します。</div>
+                                                    <div><span class="fn-ui-chip orange">下敷き確認</span> … 倒壊や家具の下敷きになっている人がいないか確認（「はい」で声の聞こえ方を選択）。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>相手に特大ボタンを押してもらう：</strong>相手が <span class="fn-ui-chip red">はい（YES）</span> または <span class="fn-ui-chip">いいえ（NO）</span> をタップすると、団員側の一番下にある <strong>「相手の回答」</strong> に日本語で結果が大きく表示され、同時に記録されます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>詳細選択が出たとき：</strong>「ケガ体調確認」「屋内残留」「持病確認」「下敷き確認」で「はい」が押されると、自動的に <strong>部位・人数・病名・声の確認</strong> 画面へ切り替わります。複数選べる質問（部位・持病）は選んだ後に緑色の <span class="fn-ui-chip green">✔️ 決定 (OK)</span> を押してもらいます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>「別の質問カードへ切り替えたくなった」ときは、そのまま下の別カードをタップすれば詳細画面は自動で戻り、新しい質問が表示されます。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- タブ②：避難所 -->
+                            <div id="lk-card-admin" class="fn-detail-card btn-lk-admin is-visible" data-lk-card="admin">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">タブ②（左から2番目）</span>
+                                    <span class="fn-card-pill">🏫 避難所</span>
+                                    <span class="fn-card-role">避難生活や受付で必要な配慮を確認する（全3枚）</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        避難所へ誘導したあとや受付で、宗教・アレルギーによる食事制限、常備薬や医療支援の必要、避難所登録の確認をしたいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>3つの確認カードをタップ：</strong>以下の3枚を順番に押して確認できます。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip orange">食事制限</span> … アレルギーや宗教上食べられない物がないか確認します。</div>
+                                                    <div><span class="fn-ui-chip red">薬・医療</span> … お薬や医療支援が必要かどうかを確認します。</div>
+                                                    <div><span class="fn-ui-chip blue">避難登録</span> … 避難所の受付・名簿登録を行うかを確認します。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>「一覧」ボタンでまとめて引き継ぎ：</strong>右下の <span class="fn-ui-chip red">一覧</span> を押すと、「🚒 緊急」タブで聞き取ったケガ・持病などの回答と、「🏫 避難所」タブの回答を1画面でまとめて表示できます。避難所の担当スタッフへそのまま見せるだけでスムーズに引き継げます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>次の方へ交代するときは、右下の <span class="fn-ui-chip">クリア</span> を押すと回答記録が「未回答」にリセットされます。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- タブ③：伝える -->
+                            <div id="lk-card-tell" class="fn-detail-card btn-lk-tell is-visible" data-lk-card="tell">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">タブ③（左から3番目）</span>
+                                    <span class="fn-card-pill">📢 伝える</span>
+                                    <span class="fn-card-role">救助側から安心・避難・待機の指示を伝える（3グループ×6枚＝18枚）</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        「質問する」のではなく、救助側から「私たちは消防団です。安心してください」「ここは危険です！今すぐ避難してください」「動かないでください」といった短い指示を、全24ヶ国語と音声で素早く伝えたいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>上段の3グループボタンで場面を選ぶ：</strong>迷わず1タップで探せるよう、18枚のメッセージが3つの色付きグループに分かれています。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip blue">💙 安心・救急（青・緑系）</span> … 消防団・安心／落ち着いて／画面案内／救急車要請／救助隊要請／手当て・触診</div>
+                                                    <div><span class="fn-ui-chip red">🚨 緊急避難（赤・オレンジ系）</span> … 危険・即避難／ついてきて／荷物不要／高台・2階へ／煙対策／頭を守る</div>
+                                                    <div><span class="fn-ui-chip purple">🛡️ 安静・誘導（黄・紫系）</span> … 動かないで／ここで待機／接近禁止／搬送案内／避難所誘導／家族・引継ぎ</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>カードを1タップで表示＋自動読み上げ：</strong>伝えたいカードを押すと、上半分に相手の言語で大きな文章が出て、<strong>自動で音声読み上げ</strong> が始まります。特に緊急度の高い4項目（危険・即避難／高台・2階へ／煙対策／頭を守る）は、吹き出しが <strong>赤背景＋黄枠</strong> で強く強調されます。団員側の黄色い文字欄に「伝える: ～」と日本語が出るので、誤った指示を出していないかすぐ確認できます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>相手側の確認ボタン（2種）：</strong>質問タブの「はい／いいえ」ではなく、意味が伝わりやすい確認ボタンに自動で切り替わります。
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip green">わかりました（OK ⚪）</span> … 相手が理解できたときに押すボタン。団員側に「✅ 相手：わかりました（OK）」と表示されます。</div>
+                                                    <div><span class="fn-ui-chip orange">もう一度・わからない（🔊 ❓）</span> … 聞き取れなかったときに押すボタン。押すと自動で <strong>もう一度音声が再生</strong> され、団員側に「❓ 相手：もう一度（再読み上げ中）」と表示されます。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>「消防団・安心」→「落ち着いて」→「救急車要請」や、「危険・即避難」→「荷物不要」→「ついてきて」のように、カードを続けてタップするだけで会話の代わりに誘導できます。団員側の <span class="fn-ui-chip blue">🔊 読上</span> でも再再生できます。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- タブ④：救命 -->
+                            <div id="lk-card-cpr" class="fn-detail-card btn-lk-cpr is-visible" data-lk-card="cpr">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">タブ④（一番右）</span>
+                                    <span class="fn-card-pill">❤️ 救命</span>
+                                    <span class="fn-card-role">一次救命処置（意識・呼吸／119要請／AED）と圧迫テンポ</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに押します</span>
+                                        人が倒れている現場で、意識や呼吸の確認、周りの外国人への「119番・AEDを持ってきて」のお願い、AEDの操作手順の案内、胸骨圧迫のリズム合わせが必要なとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong>3つの救命カードを順番に進める：</strong>
+                                                <div class="fn-sub-buttons">
+                                                    <div><span class="fn-ui-chip red">意識・呼吸確認</span> … 「大丈夫ですか？」を表示＆読上。異常があれば <span class="fn-ui-chip red">反応なし・呼吸なし</span> を押すと、日本語ガイドに「ただちに119番通報・AED手配・胸骨圧迫を開始！」と警告が出ます。</div>
+                                                    <div><span class="fn-ui-chip orange">119番通報補助</span> … 周りの方へ <span class="fn-ui-chip red">📞 119番に電話</span> や <span class="fn-ui-chip orange">⚡ AEDを持ってきて</span> を指差し＆音声で依頼できます。押した内容は自動で記録されます。</div>
+                                                    <div><span class="fn-ui-chip red">AED手順（4ステップ）</span> … 「① 電源ON」→「② パッド貼付」→「③ 離れて！」→「④ 胸骨圧迫」の4ボタンで手順を提示。<strong>③ 離れて！</strong> を選ぶと、吹き出しが赤＋黄枠で点滅警告になります。</div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong>胸骨圧迫テンポガイド（110回/分）：</strong>カード下の <span class="fn-ui-chip green">▶ 圧迫テンポ開始</span> を押すと、端末内で <strong>1分間に110回のリズム音</strong>（10回ごとに高い合図音）・黄色の点滅ランプ・圧迫回数カウントが動きます。圏外でも動作し、他のタブや言語選択画面へ戻ると自動で止まります。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong>「📋 119メモ」で落ち着いて通報：</strong>右下の <span class="fn-ui-chip red">📋 119メモ</span> を押すと、119番へ伝えるべき5項目（①「救急です」 ②住所・目印 ③意識・呼吸の状態 ④処置状況 ⑤対象国籍/言語）を大きく日本語表示します。画面で押した状態が自動反映され、メモ内でもタップで切り替えられます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>圧迫の深さは <strong>約5cm</strong>、テンポは <strong>1分間に100〜120回（アプリのガイドは110回）</strong> が目安です。実際の現場では到着したAEDの音声指示を最優先してください。
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 共通：便利機能 -->
+                            <div id="lk-card-tools" class="fn-detail-card btn-lk-tools is-visible" data-lk-card="tools">
+                                <div class="fn-card-head">
+                                    <span class="fn-card-pos">画面の共通ボタン</span>
+                                    <span class="fn-card-pill">🔧 便利機能</span>
+                                    <span class="fn-card-role">反転・読み上げ・履歴一覧・言語変更・通信状態</span>
+                                </div>
+                                <div class="fn-card-body">
+                                    <div class="fn-when-box">
+                                        <span class="fn-when-label">こんなときに使います</span>
+                                        相手と向かい合って見せたいとき、もう一度音声を流したいとき、別の言語の方に切り替えたいとき、電波があるか確認したいとき。
+                                    </div>
+                                    <ol class="fn-steps-list">
+                                        <li>
+                                            <span class="fn-step-num">1</span>
+                                            <div class="fn-step-content">
+                                                <strong><span class="fn-ui-chip">↻ 180度反転</span>（相手側エリア右上）：</strong>タップするたびに相手側（上半分）だけがくるっと180度回転します。テーブル越しや向かい合わせでも、自分側（下半分）は読める向きのまま相手に正しい向きで見せられます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">2</span>
+                                            <div class="fn-step-content">
+                                                <strong><span class="fn-ui-chip blue">🔊 音声再読み上げ</span>（吹き出しタップ or 「読上」ボタン）：</strong>黒い吹き出しをタップするか、団員側の「🔊 読上」を押すと、いま表示している文章をその言語で何度でも読み上げ直せます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">3</span>
+                                            <div class="fn-step-content">
+                                                <strong><span class="fn-ui-chip red">一覧</span> と <span class="fn-ui-chip">クリア</span>（右下）：</strong>「一覧」で選択中の国籍／言語と全質問（緊急・避難所）の回答をまとめて表示できます。救急隊や避難所スタッフへの引き継ぎ後に「クリア」を押して次の対応へ備えます。
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <span class="fn-step-num">4</span>
+                                            <div class="fn-step-content">
+                                                <strong><span class="fn-ui-chip">🌐 言語変更</span>（上部ヘッダー右側）：</strong>いつでも最初の24ヶ国語の国旗画面へ戻れます。<strong>通信状態ピル</strong>（緑ドット「オンライン」／黄ドット「オフライン」）も上部に表示されますが、ホーム画面に追加済みであれば「オフライン」表示でも全機能使えます。
+                                            </div>
+                                        </li>
+                                    </ol>
+                                    <div class="fn-memo-box">
+                                        💡 <b>初心者メモ：</b>パソコン（広い画面）で開いた場合は、上部の緑色の帯の中央にも4つのタブ（緊急・避難所・伝える・救命）が表示され、そこからも切り替えられます。
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- はじめて使う方のよくある質問（Q&A） -->
+                        <div class="fn-detail-qa">
+                            <div class="fn-qa-title">❓ はじめて使う方のよくある質問（Q&amp;A）</div>
+                            <div class="fn-qa-list">
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. ボタンを押しても音声が鳴らないことがあります。</div>
+                                    <div class="fn-qa-a">A. ①スマートフォンの <strong>マナーモード（消音）が解除され、メディア音量が上がっているか</strong> ②<strong>LINE内の簡易ブラウザではなく Safari / Chrome（またはホーム画面のアイコン）</strong> で開いているかを確認してください。また、一部の言語はスマホ本体の「読み上げ音声データ」を追加ダウンロードすると発音されるようになります。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 電波が圏外（オフライン）の被災現場でも本当に動きますか？</div>
+                                    <div class="fn-qa-a">A. <strong>動きます。</strong>一度オンライン状態でホーム画面へ追加（インストール）しておけば、圏外でも全24ヶ国語の聞き取り・<strong>「📢 伝える」18フレーズ</strong>・<strong>「❤️ 救命」カードと110回/分テンポ音</strong> がすべてそのまま使えます（※画面上部に黄色で「オフライン」と表示されますが正常です）。</div>
+                                </div>
+                                <div class="fn-qa-item">
+                                    <div class="fn-qa-q">Q. 練習で押した回答や救命ボタンを押しても、外部に通知されたり個人情報が残ったりしませんか？</div>
+                                    <div class="fn-qa-a">A. <strong>一切送信されません。</strong>すべての回答記録はスマートフォンの中だけで一時的に表示され、<span class="fn-ui-chip">クリア</span> を押すかブラウザを閉じると完全に消えます。普段の訓練や講習で安心して何度でも練習してください。</div>
                                 </div>
                             </div>
                         </div>
@@ -3166,6 +4966,134 @@
                 });
             }
         })();
+
+        // Live 4つの表示タブ＆新規報告ボタン 詳細説明の切り替え
+        function selectLiveBtn(btnKey, btnElement, shouldScroll) {
+            const root = document.getElementById('lv-detail-guide');
+            if (!root) return;
+            const showAllBtn = root.querySelector('.fn-show-all-btn');
+            const navBtns = root.querySelectorAll('.fn-nav-btn');
+            const cards = root.querySelectorAll('.fn-detail-card');
+
+            if (btnKey === 'all') {
+                if (showAllBtn) showAllBtn.classList.add('is-active');
+                navBtns.forEach(btn => btn.classList.remove('is-active'));
+                cards.forEach(card => card.classList.add('is-visible'));
+            } else {
+                if (showAllBtn) showAllBtn.classList.remove('is-active');
+                navBtns.forEach(btn => {
+                    btn.classList.toggle('is-active', btn.dataset.lvBtn === btnKey);
+                });
+                cards.forEach(card => {
+                    card.classList.toggle('is-visible', card.dataset.lvCard === btnKey);
+                });
+            }
+
+            if (shouldScroll) {
+                const target = btnKey === 'all'
+                    ? root
+                    : (document.getElementById('lv-card-' + btnKey) || root);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        // FireNavi 画面下部5ボタン別 詳細説明の切り替え
+        function selectFireNaviBtn(btnKey, btnElement, shouldScroll) {
+            const root = document.getElementById('fn-detail-guide');
+            if (!root) return;
+            const showAllBtn = root.querySelector('.fn-show-all-btn');
+            const navBtns = root.querySelectorAll('.fn-nav-btn');
+            const cards = root.querySelectorAll('.fn-detail-card');
+
+            if (btnKey === 'all') {
+                if (showAllBtn) showAllBtn.classList.add('is-active');
+                navBtns.forEach(btn => btn.classList.remove('is-active'));
+                cards.forEach(card => card.classList.add('is-visible'));
+            } else {
+                if (showAllBtn) showAllBtn.classList.remove('is-active');
+                navBtns.forEach(btn => {
+                    btn.classList.toggle('is-active', btn.dataset.fnBtn === btnKey);
+                });
+                cards.forEach(card => {
+                    card.classList.toggle('is-visible', card.dataset.fnCard === btnKey);
+                });
+            }
+
+            if (shouldScroll) {
+                const target = btnKey === 'all'
+                    ? root
+                    : (document.getElementById('fn-card-' + btnKey) || root);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        // Search 画面下部ボタン＆役割別 詳細説明の切り替え
+        function selectSearchBtn(btnKey, btnElement, shouldScroll) {
+            const root = document.getElementById('sr-detail-guide');
+            if (!root) return;
+            const showAllBtn = root.querySelector('.fn-show-all-btn');
+            const navBtns = root.querySelectorAll('.fn-nav-btn');
+            const cards = root.querySelectorAll('.fn-detail-card');
+
+            if (btnKey === 'all') {
+                if (showAllBtn) showAllBtn.classList.add('is-active');
+                navBtns.forEach(btn => btn.classList.remove('is-active'));
+                cards.forEach(card => card.classList.add('is-visible'));
+            } else {
+                if (showAllBtn) showAllBtn.classList.remove('is-active');
+                navBtns.forEach(btn => {
+                    btn.classList.toggle('is-active', btn.dataset.srBtn === btnKey);
+                });
+                cards.forEach(card => {
+                    card.classList.toggle('is-visible', card.dataset.srCard === btnKey);
+                });
+            }
+
+            if (shouldScroll) {
+                const target = btnKey === 'all'
+                    ? root
+                    : (document.getElementById('sr-card-' + btnKey) || root);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        // Link 4つの操作タブ＆便利ボタン 詳細説明の切り替え
+        function selectLinkBtn(btnKey, btnElement, shouldScroll) {
+            const root = document.getElementById('lk-detail-guide');
+            if (!root) return;
+            const showAllBtn = root.querySelector('.fn-show-all-btn');
+            const navBtns = root.querySelectorAll('.fn-nav-btn');
+            const cards = root.querySelectorAll('.fn-detail-card');
+
+            if (btnKey === 'all') {
+                if (showAllBtn) showAllBtn.classList.add('is-active');
+                navBtns.forEach(btn => btn.classList.remove('is-active'));
+                cards.forEach(card => card.classList.add('is-visible'));
+            } else {
+                if (showAllBtn) showAllBtn.classList.remove('is-active');
+                navBtns.forEach(btn => {
+                    btn.classList.toggle('is-active', btn.dataset.lkBtn === btnKey);
+                });
+                cards.forEach(card => {
+                    card.classList.toggle('is-visible', card.dataset.lkCard === btnKey);
+                });
+            }
+
+            if (shouldScroll) {
+                const target = btnKey === 'all'
+                    ? root
+                    : (document.getElementById('lk-card-' + btnKey) || root);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
 
         // アイコンロード
         if (typeof lucide !== 'undefined') {
